@@ -174,7 +174,7 @@ main{min-width:0;width:100%}
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.8.9 画面字幕编辑</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.9 成片时间轴</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
       <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><button type="button" id="clearVideoFile" style="color:#243447;background:#e5edf4">清除视频</button><label>选择字幕 <input id="subFile" type="file"></label><button type="button" id="clearSubFile" style="color:#243447;background:#e5edf4">清除字幕</button><p style="font-size:11px;color:#607186;margin:0">仅支持 SRT / TXT / JSON / ASS / SSA / VTT</p><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
@@ -215,7 +215,7 @@ main{min-width:0;width:100%}
             <span id="timeReadout" class="font-mono tabular-nums text-xs sm:text-sm text-slate-200">0.00 / 0.00 s</span>
             <button id="toggleZhBtn" class="px-3.5 py-1.5 rounded-lg bg-[#1b2b3d] hover:bg-[#243850] border border-slate-600/50 text-xs font-semibold transition">隐藏中文</button>
           </div>
-          <p class="text-center text-xs text-slate-400">拖动蓝底字幕、嵌字和水印即可调整位置</p>
+          <p class="text-center text-xs text-slate-400">点击字幕编辑文字 · 拖动调整位置</p>
         </div>
       </section>
 
@@ -236,9 +236,9 @@ main{min-width:0;width:100%}
         <p id="clipCaptionStatus" style="font-size:12px">可先导入原视频完整SRT，剪辑时自动联动。</p>
         <button id="clipSaveSrt" type="button">保存剪辑后 SRT</button> <button id="clipDeleteCue" type="button" disabled>删除选中字幕</button>
         <div id="clipSequence" style="font-size:12px;color:#526779;overflow-wrap:anywhere">剪辑后顺序：—</div>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button id="clipBack" type="button">−0.1s</button><button id="clipForward" type="button">+0.1s</button><button id="clipPrev" type="button">上一片段</button><button id="clipNext" type="button">下一片段</button><label style="font-size:12px"><input type="checkbox" id="clipPreviewMode" checked> 播放成片（跳过已删除区间）</label><button id="clipPreview" type="button">连续预览保留片段</button></div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px"><label>选中片段 <select id="clipSelect" style="max-width:160px"></select></label><label>起点 <input id="clipIn" type="number" min="0" step="0.001" style="width:85px"></label><label>终点 <input id="clipOut" type="number" min="0" step="0.001" style="width:85px"></label><button id="clipSetBounds" type="button">确认起止</button><button id="clipJumpIn" type="button">跳到起点</button><button id="clipJumpOut" type="button">跳到终点</button><button id="clipTrimIn" type="button">当前画面设为开头</button><button id="clipTrimOut" type="button">当前画面设为结尾</button></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button id="clipBuild" type="button" style="background:#007a99;color:white;font-weight:700">生成剪辑 MP4</button><button id="clipCancel" type="button" hidden>取消生成</button><a id="clipSave" hidden style="font-weight:700;color:#007a99" download>保存纯享版 MP4</a><button id="clipApply" type="button" hidden>使用剪辑结果继续做字幕</button></div>
+        <div style="display:none"><button id="clipBack" type="button">−0.1s</button><button id="clipForward" type="button">+0.1s</button><button id="clipPrev" type="button">上一片段</button><button id="clipNext" type="button">下一片段</button><label style="font-size:12px"><input type="checkbox" id="clipPreviewMode" checked> 播放成片（跳过已删除区间）</label><button id="clipPreview" type="button">连续预览保留片段</button></div>
+        <div style="display:none"><label>选中片段 <select id="clipSelect" style="max-width:160px"></select></label><label>起点 <input id="clipIn" type="number" min="0" step="0.001" style="width:85px"></label><label>终点 <input id="clipOut" type="number" min="0" step="0.001" style="width:85px"></label><button id="clipSetBounds" type="button">确认起止</button><button id="clipJumpIn" type="button">跳到起点</button><button id="clipJumpOut" type="button">跳到终点</button><button id="clipTrimIn" type="button">当前画面设为开头</button><button id="clipTrimOut" type="button">当前画面设为结尾</button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button id="clipBuild" hidden type="button" style="background:#007a99;color:white;font-weight:700">生成剪辑 MP4</button><button id="clipCancel" type="button" hidden>取消生成</button><a id="clipSave" hidden style="font-weight:700;color:#007a99" download>保存纯享版 MP4</a><button id="clipApply" type="button" hidden>使用剪辑结果继续做字幕</button></div>
         <progress id="clipProgress" max="100" value="0" hidden style="width:100%"></progress><p id="clipStatus" role="status" style="font-size:12px;color:#526779;overflow-wrap:anywhere">先导入视频。剪辑不修改原文件；生成时使用本机 FFmpeg WASM（首次需联网下载核心，无 AI）。当前测试版限100MB、3分钟、40个保留片段。</p>
       </section>
 
@@ -556,7 +556,7 @@ main{min-width:0;width:100%}
       const live=hasVideo&&showZh?liveInscene(currentTime):[];insceneOverlay.classList.toggle('hidden',!live.length);
       for(const [cue,node] of insNodes)if(!live.includes(cue)){node.remove();insNodes.delete(cue)}
       for(const cue of live){let node=insNodes.get(cue);if(!node){node=document.createElement('div');node.className='inscene-item';insceneOverlay.append(node);insNodes.set(cue,node);bindDrag(node,(dx,dy)=>{cue.posX=clamp(ix(cue)+dx,state.canvasW*.03,state.canvasW*.97);cue.posY=clamp(iy(cue)+dy,0,state.canvasH*.97)},()=>selectCue(state.cues.indexOf(cue),false),()=>editStageCue([cue]))}node.textContent=cue.zh;node.style.left=ix(cue)/state.canvasW*100+'%';node.style.top=iy(cue)/state.canvasH*100+'%';node.style.fontSize=fs*.8+'px';node.style.color='#fff';node.style.webkitTextStroke=(s.outlineWidth*scale*.8*2)+'px #000';node.style.paintOrder='stroke fill';node.style.textShadow='none';}
-      el('timeReadout').textContent=`${currentTime.toFixed(2)} / ${state.duration.toFixed(2)} s`;el('timeSlider').max=state.duration;el('timeSlider').value=currentTime;updateSliderFill(el('timeSlider'));syncPositions();
+      const edited=!exportState&&clipModified(),shown=edited?clipFinalTime(currentTime):currentTime,total=edited?clipTotal(clipList):state.duration;el('timeReadout').textContent=`${shown.toFixed(2)} / ${total.toFixed(2)} s`;el('timeSlider').max=total;el('timeSlider').value=shown;updateSliderFill(el('timeSlider'));syncPositions();
     }
     function bindDrag(node,move,choose,tap){let x,y,ox,oy,moved=false,pid=null;node.addEventListener('pointerdown',e=>{if(!hasVideo||exportState)return;e.preventDefault();stopPlayback();if(choose)choose();pid=e.pointerId;ox=x=e.clientX;oy=y=e.clientY;moved=false;node.setPointerCapture(pid);node.classList.add('dragging')});node.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(!moved&&Math.hypot(e.clientX-ox,e.clientY-oy)<6)return;moved=true;const r=stage.getBoundingClientRect();move((e.clientX-x)*state.canvasW/r.width,(e.clientY-y)*state.canvasH/r.height);x=e.clientX;y=e.clientY;syncStageOverlay()});const done=e=>{if(e.pointerId===pid){pid=null;node.classList.remove('dragging');if(e.type==='pointerup'&&!moved&&tap)tap()}};node.addEventListener('pointerup',done);node.addEventListener('pointercancel',done);node.addEventListener('lostpointercapture',done)}
     function editStageCue(cues){
@@ -686,12 +686,12 @@ main{min-width:0;width:100%}
     function tick(){currentTime=videoEl.currentTime||0;if(!exportState)clipPlayback();currentTime=videoEl.currentTime||0;syncStageOverlay();clipCursor();if(!videoEl.paused&&!videoEl.ended)rafId=requestAnimationFrame(tick);else rafId=null;}
     videoEl.addEventListener("play",()=>{playing=true;el("playBtn").textContent="暂停";if(!rafId)rafId=requestAnimationFrame(tick)});
     for(const ev of ["pause","ended","seeked","timeupdate"])videoEl.addEventListener(ev,()=>{currentTime=videoEl.currentTime||0;syncStageOverlay();if(videoEl.paused||videoEl.ended){playing=false;el("playBtn").textContent="播放";}});
-    el("playBtn").onclick=async()=>{if(!hasVideo)return showToast("请先加载视频");if(exportState)return;if(!videoEl.paused)return stopPlayback();try{if(videoEl.ended)videoEl.currentTime=0;await videoEl.play()}catch(e){el("loadStatus").textContent="播放失败："+e.message;showToast("播放失败")}};
+    el("playBtn").onclick=async()=>{if(!hasVideo)return showToast("请先加载视频");if(exportState)return;if(!videoEl.paused)return stopPlayback();try{if(clipModified()){const t=videoEl.currentTime,next=clipList.find(c=>c.end>t);if(!next||videoEl.ended)clipSeek(clipList[0].start);else if(t<next.start)clipSeek(next.start)}else if(videoEl.ended)videoEl.currentTime=0;await videoEl.play()}catch(e){el("loadStatus").textContent="播放失败："+e.message;showToast("播放失败")}};
 
     el("timeSlider").oninput = (e) => {
       if(exportState)return;
       stopPlayback();
-      setTime(parseFloat(e.target.value));
+      if(clipModified())clipSeek(clipSourceAt(parseFloat(e.target.value)).time);else setTime(parseFloat(e.target.value));
     };
 
     el("toggleZhBtn").onclick = () => {
@@ -1155,7 +1155,7 @@ async function makePhoneMP4(source){
     }
     el('cancelExportBtn').onclick=()=>{if(exportState)terminate(exportState,'已取消导出')};
     el('exportVideoBtn').onclick=async()=>{
-      if(exportState||clipBusy)return;if(!hasVideo)return showToast('请先加载视频');if(clipModified()){el('clipStatus').textContent='请先生成剪辑 MP4 并点击「使用剪辑结果继续做字幕」，字幕轨已实时重排，应用后才能按成片压制。';el('clipPanel').scrollIntoView({block:'nearest'});return showToast('请先应用剪辑结果')}if(!state.cues.length||state.cues.some(c=>!validCue(c)))return showToast('请检查字幕及时间轴');
+      if(exportState||clipBusy)return;if(!hasVideo)return showToast('请先加载视频');if(clipModified()){clipAutoExport=true;el('clipBuild').click();if(!clipBusy)clipAutoExport=false;return}if(state.cues.some(c=>!validCue(c)))return showToast('请检查字幕及时间轴');
       const mime=pickSupportedMime(false);if(!mime){el('exportStatus').textContent='当前浏览器没有 H.264 画面编码能力，可保存修改稿';return}
       const fps=sourceStats?.fps>0&&sourceStats.fps<=240?sourceStats.fps:30;
       const hd=el('exportQuality').value==='hd',scale=hd?Math.max(1,1080/Math.min(state.canvasW,state.canvasH)):1;
@@ -1219,7 +1219,7 @@ async function makePhoneMP4(source){
     el('shareResult').onclick=async()=>{if(!resultFile)return;try{await navigator.share({files:[resultFile]})}catch(e){if(e.name!=='AbortError')el('exportStatus').textContent='系统分享失败，请使用下载链接：'+e.message}};
     el('resultPreview').addEventListener('error',()=>{el('exportStatus').textContent='成品浏览器预览失败：'+(el('resultPreview').error?.message||el('resultPreview').error?.code||'未知错误')});
     // Independent non-destructive clip timeline. Subtitle times remain source-relative until an edited MP4 is applied.
-    let clipList=[],clipIdx=0,clipSource=null,clipLength=0,clipUndoStack=[],clipRedoStack=[],clipJob=null,clipBusy=false,clipOutput=null,clipURL=null,clipDrag=null;
+    let clipAutoExport=false;let clipList=[],clipIdx=0,clipSource=null,clipLength=0,clipUndoStack=[],clipRedoStack=[],clipJob=null,clipBusy=false,clipOutput=null,clipURL=null,clipDrag=null;
     let clipPx=48,clipThumbs=[],clipThumbJob=null,clipScrollRAF=0,clipScrollTarget=null,clipScrollTargetAt=0,clipTap=null,clipRenderedWidth=0,clipScrubUntil=0,clipUserUntil=0;
     const clipMin=.05,clipRound=t=>Math.round(t*1000)/1000;
     function clipCopy(cs){return cs.map(c=>({start:c.start,end:c.end}))}
@@ -1256,7 +1256,7 @@ async function makePhoneMP4(source){
       if(!clipLength)return;
       const t=clamp(videoEl.currentTime||0,0,clipLength),f=clipFinalTime(t),total=clipTotal(clipList),scroll=el('clipScroll');
       if(!clipDrag&&performance.now()>clipScrubUntil&&Math.abs(scroll.scrollLeft-f*clipPx)>1.5){clipScrollTarget=f*clipPx;clipScrollTargetAt=performance.now();scroll.scrollLeft=clipScrollTarget}
-      el('clipDuration').textContent='成片 '+f.toFixed(2)+' / '+total.toFixed(2)+'s · 原片 '+t.toFixed(2)+'s';
+      el('clipDuration').textContent='成片 '+f.toFixed(2)+' / '+total.toFixed(2)+'s';
     }
     function clipThumbClear(){
       if(clipThumbJob){const j=clipThumbJob;j.cancelled=true;j.video.pause();j.video.removeAttribute('src');j.video.load();URL.revokeObjectURL(j.url);clipThumbJob=null}
@@ -1466,10 +1466,10 @@ async function makePhoneMP4(source){
     // Preview source video skipping removed gaps. Actual export cuts decoded picture and audio, not screen recording.
     function clipPlayback(){
       if(!clipReady()||!el('clipPreviewMode').checked||videoEl.paused||videoEl.seeking||clipDrag)return;
-      const t=videoEl.currentTime;if(clipList.some(c=>t>=c.start&&t<c.end))return;
-      const next=clipList.find(c=>c.start>t);
-      if(next){videoEl.currentTime=next.start;return}
-      stopPlayback();el('clipStatus').textContent='保留片段预览结束。';
+      const t=videoEl.currentTime;if(clipList.some(c=>t>=c.start&&t<c.end-.012))return;
+      const next=clipList.find(c=>c.start>t+.0001);
+      if(next){videoEl.currentTime=next.start;currentTime=next.start;return}
+      stopPlayback();videoEl.currentTime=clipList[clipList.length-1].end;el('clipStatus').textContent='成片预览结束。';
     }
     el('clipPreview').onclick=async()=>{
       if(!clipReady()||!clipList.length)return;el('clipPreviewMode').checked=true;clipSeek(clipList[0].start);
@@ -1483,9 +1483,9 @@ async function makePhoneMP4(source){
     }
     function clipUnlock(controls){controls.forEach(([n,was])=>n.disabled=was);el('clipCancel').hidden=true;clipBusy=false;clipRender()}
     function clipFinishJob(job,message){
-      if(clipJob!==job)return;clearTimeout(job.timer);job.worker.terminate();clipJob=null;clipUnlock(job.controls);el('clipStatus').textContent=message;
+      if(clipJob!==job)return;clearTimeout(job.timer);job.worker.terminate();clipJob=null;clipUnlock(job.controls);el('clipStatus').textContent=message;if(!clipOutput)clipAutoExport=false;
     }
-    el('clipCancel').onclick=()=>{if(clipJob)clipFinishJob(clipJob,'已取消生成，原素材和剪辑方案保留。')};
+    el('clipCancel').onclick=()=>{clipAutoExport=false;if(clipJob)clipFinishJob(clipJob,'已取消生成，原素材和剪辑方案保留。')};
     el('clipBuild').onclick=()=>{
       if(!clipReady()||!clipModified()||!clipList.length)return;
       if(loadedFile.size>100*1024*1024||clipLength>180){el('clipStatus').textContent='本机剪辑测试版限100MB及3分钟源视频，请先在系统剪辑器裁短。';return}
@@ -1506,8 +1506,8 @@ async function makePhoneMP4(source){
             if(!(m.buffer instanceof ArrayBuffer)||!m.buffer.byteLength||!Number.isFinite(m.seconds))throw Error('剪辑结果无效');
             const name=job.source.name.replace(/\.[^.]+$/,'')+'_GR.mp4',file=new File([m.buffer],name,{type:'video/mp4'});
             clipOutput={file,source:job.source,clips:job.clips,seconds:m.seconds};clipURL=URL.createObjectURL(file);
-            const a=el('clipSave');a.href=clipURL;a.download=name;a.hidden=false;el('clipApply').hidden=false;progress.value=100;
-            clipFinishJob(job,'剪辑完成 · '+m.seconds.toFixed(2)+'s · '+(m.hasAudio?'保留所选片段原声（AAC）':'原视频无音轨')+'。可直接保存纯享版，或应用后继续加字幕和水印。');
+            const a=el('clipSave');a.href=clipURL;a.download=name;a.hidden=clipAutoExport;el('clipApply').hidden=clipAutoExport;progress.value=100;
+            clipFinishJob(job,'剪辑完成 · '+m.seconds.toFixed(2)+'s · '+(m.hasAudio?'保留所选片段原声（AAC）':'原视频无音轨')+'。正在准备最终导出。');if(clipAutoExport)el('clipApply').click();
           }catch(e){clipInvalidate();clipFinishJob(job,e.message)}
         }
       };
@@ -1527,7 +1527,7 @@ async function makePhoneMP4(source){
     el('clipApply').onclick=async()=>{
       if(!clipReady()||!clipOutput||clipOutput.source!==loadedFile)return;
       const result=clipOutput,original=loadedFile,originalCues=state.cues.map(c=>({...c})),style={...state.style},wm={...state.wm},W=state.canvasW,H=state.canvasH;
-      if(!confirm('将剪辑后的 MP4 作为当前视频，并重新计算字幕时间轴。原始文件仍保存在你的设备上；跨切点的字幕需要检查。继续？'))return;
+      const auto=clipAutoExport;clipAutoExport=false;if(!auto&&!confirm('应用剪辑结果？'))return;let applied=false;
       clipBusy=true;stopPlayback();const controls=clipLock();el('clipCancel').hidden=true;
       try{
         const method=await loadLocalVideo(result.file);loadedFile=result.file;
@@ -1536,12 +1536,12 @@ async function makePhoneMP4(source){
         state.wm={...wm,xPx:wm.xPx*sx,yPx:wm.yPx*sy};clampWm();
         state.cues=remap.cues.map(c=>({...c,...(Number.isFinite(c.posX)?{posX:c.posX*sx}:{}),...(Number.isFinite(c.posY)?{posY:c.posY*sy}:{})}));
         el('videoFile').value='';pendingSubtitle=null;loadedSub=null;subInput.value='';el('subStatus').textContent='剪辑后字幕 · '+state.cues.length+' 句';syncInputsFromState();selectCue(0,false);setTime(0);
-        clipInit();el('loadStatus').textContent='已载入剪辑结果 · '+method+' · '+state.cues.length+' 条字幕';
+        clipInit();applied=true;el('loadStatus').textContent='已载入剪辑结果 · '+method+' · '+state.cues.length+' 条字幕';
         el('clipStatus').textContent='已应用剪辑 MP4，字幕已按保留区间重新排列'+(remap.partial?'；'+remap.partial+' 条跨切点字幕需检查文字及边界':'')+'。可继续原版字幕校对和压制。';
       }catch(e){
         try{await loadLocalVideo(original);loadedFile=original;state.cues=originalCues;state.style=style;state.wm=wm;syncInputsFromState();selectCue(0,false)}catch{}
         el('clipStatus').textContent='应用剪辑结果失败：'+e.message+'。原始文件仍保留，请重新载入。';
-      }finally{clipUnlock(controls)}
+      }finally{clipUnlock(controls);if(auto&&applied)el('exportVideoBtn').click()}
     };
     // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {

@@ -1,71 +1,842 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GRCN Studio</title><style>body{font:16px system-ui;background:#101b29;color:white;max-width:800px;margin:auto;padding:16px}section{background:#233344;border-radius:12px;padding:14px;margin:12px 0}video,canvas{width:100%;display:block}button,input,textarea{font:inherit;max-width:100%}button{background:#007fa7;color:white;border:0;padding:12px;border-radius:8px;margin:5px}textarea{width:95%;min-height:65px}label{display:block;margin:10px 0}#stage{position:relative}#sub{position:absolute;left:5%;width:90%;bottom:15%;text-align:center;white-space:pre-line;font-weight:bold;pointer-events:none;text-shadow:none}#logo{position:absolute;right:2%;top:2%;width:20%}[hidden]{display:none!important}label[hidden]{display:none!important}#sub{left:50%;width:max-content;max-width:95%;transform:translate(-50%,50%);padding:.1em .22em;-webkit-text-stroke:.055em black;paint-order:stroke fill;line-height:1.25;overflow-wrap:anywhere}#logo{pointer-events:none}#loadBoth{width:95%}input[type=file]{min-width:0}video{max-height:55vh}#stage{margin:auto}#stage video{height:auto}button:disabled{opacity:.5} </style><h1>GRCN Fansub Studio · V3.2 字幕细描边</h1><p>手机本地编辑 · 无需付费 API</p><section><label>导入视频 <input id="vf" type="file" accept="video/*,.mp4,.mov"></label><p id="status">等待视频</p><div id="stage"><video id="v" controls playsinline webkit-playsinline preload="auto"></video><div id="sub"></div><img id="logo" src="data:image/jpeg;base64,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" hidden></div><label hidden>导入水印 <input id="wf" type="file"></label></section><section><label>导入 SRT <input id="sf" type="file" ></label><textarea id="paste" hidden></textarea><button id="parse" hidden>读取字幕</button><button id="loadBoth">加载视频和字幕</button><p id="runtime">脚本尚未启动</p><button id="add">新增字幕</button><button id="save">导出 SRT</button><div id="rows"></div></section><section><label hidden>字号（宽度百分比） <input id="size" type="number" value="4.63" min="1" max="15"></label><label hidden>距底部 % <input id="pos" type="number" value="30.2" min="0" max="90"></label><label hidden>蓝底 <input id="bg" type="checkbox" checked></label><label hidden>水印宽度 % <input id="lw" type="number" value="20" min="1" max="50"></label><button id="burn">本地压制</button><button id="stop">停止</button><p id="progress"></p><a id="out" hidden>保存成品</a><canvas id="c" hidden></canvas></section><section><h2>AI 翻译协作</h2><p>将原视频或英文 SRT 交给 ChatGPT，返回中文 SRT 后导入本页。</p><textarea readonly>请按 GRCN 规范听写并翻译为中文 SRT，保留准确时间轴，使用自然口语及 F1 专业术语，句末不加逗号或句号，不编造听不清的内容。</textarea></section><script>
-const $=x=>document.getElementById(x),v=$('v'),c=$('c'),ctx=c.getContext('2d');let cues=[],url,rec,ac,dest,logoURL;
-$('vf').onchange=()=>{let f=$('vf').files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);$('status').textContent='加载 '+f.name;v.src=url;v.load()};
-$('wf').onchange=()=>{let f=$('wf').files[0];if(f){if(logoURL)URL.revokeObjectURL(logoURL);logoURL=URL.createObjectURL(f);$('logo').src=logoURL;$('logo').hidden=false}};
-function sec(s){return s.trim().replace(',','.').split(':').reduce((a,b)=>a*60+Number(b),0)}
-function stamp(t){return new Date(Math.max(0,t)*1000).toISOString().slice(11,23).replace('.',',')}
-function parse(s){cues=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim().split(/\n\s*\n/).map(b=>{let l=b.split('\n'),i=l.findIndex(x=>x.includes('-->'));if(i<0)return null;let [a,z]=l[i].split('-->');return {a:sec(a),b:sec(z.trim().split(' ')[0]),t:l.slice(i+1).join('\n')}}).filter(q=>q&&Number.isFinite(q.a)&&Number.isFinite(q.b)&&q.b>q.a);if(!cues.length)throw Error('未识别到有效字幕');render()}
-$('sf').onchange=async()=>{let bytes=new Uint8Array(await $('sf').files[0].arrayBuffer());let enc=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':'utf-8';let txt;try{txt=new TextDecoder(enc,{fatal:true}).decode(bytes)}catch(e){txt=new TextDecoder('gb18030').decode(bytes)}parse(txt)};$('parse').onclick=()=>parse($('paste').value);
-function render(){$('rows').replaceChildren();cues.forEach((q,i)=>{let d=document.createElement('section');for(let k of ['a','b']){let n=document.createElement('input');n.type='number';n.step='.01';n.value=q[k];n.style.width='85px';n.onchange=()=>q[k]=Number(n.value);d.append(n)}let t=document.createElement('textarea');t.value=q.t;t.oninput=()=>q.t=t.value;d.append(t);let p=document.createElement('button');p.textContent='定位';p.onclick=()=>{if(videoReady){v.pause();v.currentTime=Math.min(q.a,v.duration)}};let x=document.createElement('button');x.textContent='删除';x.onclick=()=>{cues.splice(i,1);render()};d.append(p,x);$('rows').append(d)})}
-$('add').onclick=()=>{cues.push({a:v.currentTime||0,b:(v.currentTime||0)+2,t:''});render()};
-function download(b,n){let a=$('out');a.href=URL.createObjectURL(b);a.download=n;a.hidden=false;a.textContent='保存 '+n;a.click()}
-$('save').onclick=()=>download(new Blob([cues.slice().sort((a,b)=>a.a-b.a).map((q,i)=>i+1+'\n'+stamp(q.a)+' --> '+stamp(q.b)+'\n'+q.t).join('\n\n')],{type:'text/plain;charset=utf-8'}),'GRCN.srt');
-function active(){return cues.filter(q=>v.currentTime>=q.a&&v.currentTime<q.b).map(q=>q.t).filter(t=>t.trim()).join('\n')}
-function preview(){let s=$('sub');s.textContent=videoReady?active():'';s.hidden=!videoReady||!s.textContent;s.style.fontSize=v.clientWidth*Number($('size').value)/100+'px';s.style.bottom=$('pos').value+'%';s.style.background=s.textContent&&$('bg').checked?'rgba(0,213,255,.73)':'transparent';$('logo').style.width=$('lw').value+'%';requestAnimationFrame(preview)}requestAnimationFrame(preview);
-function draw(){if(rec?.state!=='recording')return;ctx.drawImage(v,0,0,c.width,c.height);let im=$('logo');if(!im.hidden&&im.naturalWidth){let w=c.width*Number($('lw').value)/100;ctx.drawImage(im,c.width-w-c.width*.02,c.height*.02,w,w*im.naturalHeight/im.naturalWidth)}let fs=c.width*Number($('size').value)/100;ctx.font='bold '+fs+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';let lines=[];for(let raw of active().split('\n')){let l='';for(let ch of raw){if(ctx.measureText(l+ch).width>c.width*.9&&l){lines.push(l);l=''}l+=ch}if(l)lines.push(l)}lines.forEach((l,i)=>{let y=c.height*(1-Number($('pos').value)/100)-(lines.length-1-i)*fs*1.25,w=ctx.measureText(l).width;if($('bg').checked){ctx.fillStyle='rgba(0,213,255,.73)';ctx.fillRect((c.width-w)/2-fs*.2,y-fs*.6,w+fs*.4,fs*1.2)}ctx.strokeStyle='black';ctx.lineWidth=fs*.055;ctx.lineJoin='round';ctx.miterLimit=2;ctx.strokeText(l,c.width/2,y);ctx.fillStyle='white';ctx.fillText(l,c.width/2,y)});$('progress').textContent='压制 '+Math.round(v.currentTime/v.duration*100)+'%';requestAnimationFrame(draw)}
-$('burn').onclick=async()=>{try{if(!videoReady||!v.videoWidth)throw Error('请先成功导入视频');if(!c.captureStream||!window.MediaRecorder)throw Error('浏览器不支持本地编码');if(rec?.state==='recording')return;v.pause();const includeAudio=sourceHasAudio!==false;if(includeAudio){if(!ac){ac=new AudioContext();let source=ac.createMediaElementSource(v);dest=ac.createMediaStreamDestination();source.connect(dest);source.connect(ac.destination)}await ac.resume()}let scale=Math.min(1,720/Math.min(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*scale/2)*2;c.height=Math.round(v.videoHeight*scale/2)*2;let stream=c.captureStream(30);if(includeAudio)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));let mime=(includeAudio?['video/quicktime;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.42001f,mp4a.40.2']:['video/quicktime;codecs=avc1','video/mp4;codecs=avc1','video/mp4;codecs=avc1.42001f']).find(t=>MediaRecorder.isTypeSupported(t));if(!mime){stream.getVideoTracks().forEach(t=>t.stop());throw Error('浏览器不支持 H.264/AAC 导出')}if(!mime.includes('quicktime')&&!confirm('浏览器不支持原生 MOV，是否改为 iPhone 兼容的 H.264/AAC MP4？')){stream.getVideoTracks().forEach(t=>t.stop());return}rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});let chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=async()=>{stream.getVideoTracks().forEach(t=>t.stop());try{let type=rec.mimeType||mime;let blob=new Blob(chunks,{type});let b=new Uint8Array(await blob.arrayBuffer()),d=new DataView(b.buffer),str=(p,n)=>String.fromCharCode(...b.subarray(p,p+n));let info={mp4:false,qt:false,avc:false,aac:false};function scan(a,z){for(let p=a;p+8<=z;){let n=d.getUint32(p),k=str(p+4,4),h=8;if(n===1){if(p+16>z)return;n=Number(d.getBigUint64(p+8));h=16}if(n===0)n=z-p;if(n<h||p+n>z)return;if(k==='ftyp'){info.mp4=true;info.qt=str(p+h,4)==='qt  '}if(['moov','trak','mdia','minf','stbl'].includes(k))scan(p+h,p+n);if(k==='stsd'){for(let q=p+h+8;q+8<=p+n;){let m=d.getUint32(q),t=str(q+4,4);if(m<8||q+m>p+n)break;if(t==='avc1'||t==='avc3')info.avc=true;if(t==='mp4a')info.aac=true;q+=m}}p+=n}}scan(0,b.length);if(!info.mp4||!info.avc||(includeAudio&&!info.aac)||(mime.includes('quicktime')&&!info.qt))throw Error('成品没有通过容器及 H.264/AAC 检查');download(blob,'GRCN.'+(info.qt?'mov':'mp4'));$('progress').textContent='成品已通过基础格式检查，请检查音画'}catch(e){$('progress').textContent=e.message}};if(v.currentTime!==0)await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('视频定位超时')),5000);v.addEventListener('seeked',()=>{clearTimeout(timer);resolve()},{once:true});v.currentTime=0});v.onended=()=>{if(rec.state==='recording')rec.stop()};rec.start();try{await v.play()}catch(e){rec.onstop=null;rec.stop();stream.getVideoTracks().forEach(t=>t.stop());throw e}draw()}catch(e){$('progress').textContent=e.message}};
-$('stop').onclick=()=>{v.pause();if(rec?.state==='recording')rec.stop()};
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GRCN 字幕与水印校对编辑器</title>
 
-let videoReady=false,sourceHasAudio=null;
-const signature='0164003effe1001c6764003eacd940801cfea6a0202028000003000800f42400784020cb01000668eae09cb22cfdf8f800';
-function repairKnownLevel(bytes){
- const sig=signature.match(/../g).map(x=>parseInt(x,16));
- for(let p=4;p+sig.length<=Math.min(bytes.length,4*1024*1024);p++){
-  if(bytes[p-4]!==97||bytes[p-3]!==118||bytes[p-2]!==99||bytes[p-1]!==67||bytes[p]!==1)continue;
-  if(sig.every((b,i)=>bytes[p+i]===b)){bytes[p+3]=41;bytes[p+11]=41;return true}
- }return false
-}
-function dataURL(blob){return new Promise((resolve,reject)=>{let fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=()=>reject(fr.error||Error('文件读取失败'));fr.readAsDataURL(blob)})}
-function attemptVideo(src){
- return new Promise((resolve,reject)=>{
-  let timer;const clear=()=>{clearTimeout(timer);v.removeEventListener('loadeddata',ok);v.removeEventListener('loadedmetadata',ok);v.removeEventListener('error',bad)};
-  const ok=()=>{clear();resolve()};const bad=()=>{let e=v.error;clear();reject(Error('媒体错误 '+(e?.code||'未知')+' '+(e?.message||'')))};
-  v.addEventListener('loadeddata',ok);v.addEventListener('loadedmetadata',ok);v.addEventListener('error',bad);
-  timer=setTimeout(()=>{clear();reject(Error('加载超时'))},12000);
-  v.src=src;v.load();
- })
-}
-// Read ISO media track headers, without inferring audio from spoken words.
-function detectAudioTrack(bytes){
- const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
- let foundMoov=false, audio=false, knownTrack=false, invalid=false;
- const tag=p=>String.fromCharCode(bytes[p],bytes[p+1],bytes[p+2],bytes[p+3]);
- function walk(a,z,depth){for(let p=a;p+8<=z;){let n=d.getUint32(p),h=8,k=tag(p+4);if(n===1){if(p+16>z){invalid=true;return}n=Number(d.getBigUint64(p+8));h=16}if(n===0)n=z-p;if(n<h||p+n>z){invalid=true;return}if(k==='moov'&&depth===0){foundMoov=true;walk(p+h,p+n,1)}else if(depth===1&&k==='trak'||depth===2&&k==='mdia'){walk(p+h,p+n,depth+1)}else if(depth===3&&k==='hdlr'&&n>=h+12){let kind=tag(p+h+8);if(kind==='soun')audio=true;if(kind==='soun'||kind==='vide')knownTrack=true}p+=n}}
- walk(0,bytes.length,0);return audio?true:foundMoov&&knownTrack&&!invalid?false:null
-}
-async function loadLocalVideo(f){
- videoReady=false;sourceHasAudio=null;v.pause();v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url);url=null;
- $('logo').hidden=true;$('sub').hidden=true;
- const type=/\.mov$/i.test(f.name)?'video/quicktime':/\.webm$/i.test(f.name)?'video/webm':'video/mp4';
- $('status').textContent='正在读取 '+f.name+' · '+(f.size/1048576).toFixed(1)+' MB · '+(f.type||'未声明 MIME');
- let blob=new Blob([f],{type}), repaired=false;
- if((type==='video/mp4'||type==='video/quicktime')&&f.size<=80*1024*1024){let bytes=new Uint8Array(await f.arrayBuffer());sourceHasAudio=detectAudioTrack(bytes);if(type==='video/mp4'){repaired=repairKnownLevel(bytes);if(repaired)blob=new Blob([bytes],{type})}}
- let note=repaired?'已自动修正已知异常 H.264 Level 6.2 → 4.1。':'';
- url=URL.createObjectURL(blob);let errors=[];
- for(let method of (blob.size<=32*1024*1024?['Blob','Base64']:['Blob'])){
-  try{$('status').textContent=note+' 正在尝试 '+method+' 加载';
-   await attemptVideo(method==='Blob'?url:await dataURL(blob));
-   videoReady=true;$('logo').hidden=false;
-   $('stage').style.width='min(100%, '+(55*v.videoWidth/v.videoHeight)+'vh)';
-   $('status').textContent=note+' 已加载 '+v.videoWidth+'×'+v.videoHeight+' / '+v.duration.toFixed(2)+'秒 · '+method+(sourceHasAudio===false?' · 无音轨':'')+'。请点击播放';return;
-  }catch(e){errors.push(method+': '+e.message)}
- }
- throw Error(note+' 无法加载 '+errors.join('；')+'；原文件 MIME: '+(f.type||'空')+'；浏览器 H.264 支持: '+(v.canPlayType('video/mp4; codecs="avc1.640029, mp4a.40.2"')||'未声明'))
-}
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    input[type="range"].cyan-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #2b3440;
+      outline: none;
+    }
+    input[type="range"].cyan-slider.light-track {
+      background: #cbd5e1;
+    }
+    input[type="range"].cyan-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 18px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"].cyan-slider::-moz-range-thumb {
+      width: 22px;
+      height: 18px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    .stage-overlay-text {
+      font-family: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-weight: 800;
+      line-height: 1.18;
+      user-select: none;
+      touch-action: none;
+      white-space: nowrap;
+    }
+    .wm-box {
+      position: absolute;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+      z-index: 20;
+    }
+    .wm-box:active { cursor: grabbing; }
+    .wm-box.dragging, .drag-cue.dragging {
+      outline: 2px dashed #00D5FF;
+      outline-offset: 2px;
+    }
+    .drag-cue {
+      position: absolute;
+      user-select: none;
+      touch-action: none;
+      cursor: ns-resize;
+      z-index: 15;
+    }
+    .drag-cue-inscene {
+      position: absolute;
+      user-select: none;
+      touch-action: none;
+      cursor: move;
+      z-index: 16;
+    }
+    .drag-badge {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 18, 28, 0.85);
+      color: #00D5FF;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 213, 255, 0.45);
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .drag-badge.show { opacity: 1; }
+    .color-chip {
+      width: 34px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      padding: 2px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    .color-chip::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-chip::-webkit-color-swatch { border: none; border-radius: 5px; }
+    .toast-pop {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(11, 23, 36, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(0, 213, 255, 0.45);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast-pop.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  
+:root{--background:#edf2f6;--foreground:#182336;--card:#fff;--border:#d8e0e8;--muted-foreground:#607186;color-scheme:light}body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:var(--background);color:var(--foreground);margin:0;padding:12px}body>div:first-child{max-width:1024px;margin:auto}h1,h2,p{margin:0}h1{font-size:20px}h2{font-size:16px}button,input,textarea,select{font:inherit;color:inherit;min-width:0}button,select{border:1px solid var(--border);border-radius:9px;background:var(--background);padding:7px 10px;cursor:pointer}button:disabled{opacity:.45;cursor:default}textarea,input:not([type=range]):not([type=file]){border:1px solid var(--border);border-radius:9px;padding:8px;background:var(--background)}textarea{resize:vertical} .hidden,[hidden]{display:none!important} .flex{display:flex}.grid{display:grid}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-start{align-items:start}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}.gap-1\.5{gap:6px}.gap-2\.5{gap:10px}.flex-1{flex:1}.shrink-0{flex-shrink:0}.min-w-0{min-width:0}.w-full{width:100%}.h-full{height:100%}.w-20{width:80px}.w-8{width:32px}.h-8{height:32px}.max-w-\[160px\]{max-width:160px}.relative{position:relative}.absolute{position:absolute}.mx-auto{margin-inline:auto}.text-center{text-align:center}.text-left{text-align:left}.text-xs{font-size:12px}.text-sm{font-size:14px}.text-base{font-size:16px}.font-bold{font-weight:700}.font-semibold{font-weight:600}.font-medium{font-weight:500}.font-mono{font-family:ui-monospace,SFMono-Regular,monospace}.tabular-nums{font-variant-numeric:tabular-nums}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.block{display:block}.overflow-hidden{overflow:hidden}.pointer-events-none{pointer-events:none}.rounded-2xl{border-radius:18px}.rounded-xl{border-radius:12px}.rounded-lg{border-radius:9px}.p-4{padding:16px}.p-3{padding:12px}.p-2{padding:8px}.px-4{padding-inline:16px}.pt-2{padding-top:8px}.pb-3{padding-bottom:12px}.mt-2\.5{margin-top:10px}.space-y-4>*+*{margin-top:16px}.space-y-3>*+*{margin-top:12px}.space-y-2\.5>*+*{margin-top:10px}.space-y-2>*+*{margin-top:8px}.text-\[var\(--muted-foreground\)\]{color:var(--muted-foreground)}.text-emerald-600{color:#047857}.text-amber-600{color:#a16207}.underline{text-decoration:underline}.bg-\[var\(--background\)\]{background:var(--background)}.bg-\[var\(--card\)\]{background:var(--card)}.bg-\[\#00D5FF\]\/20{background:#00d5ff33}.bg-slate-500\/20{background:#64748b33}.border-\[\#00D5FF\]{border-color:#00d5ff}.text-\[\#008fb3\],.text-\[\#0099bd\]{color:#0088a9}.shadow-sm{box-shadow:0 2px 10px #14263a09}.object-contain{object-fit:contain}.select-none{user-select:none}header{padding:8px 0 12px;border-bottom:1px solid var(--border)}header>div:first-child{width:100%}#importBox{display:grid;gap:8px;width:100%;padding:12px;background:white;border:1px solid var(--border);border-radius:14px}#importBox label{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:8px;font-size:13px}#importBox input{width:100%;font-size:12px}#loadBoth,#exportVideoBtn{background:#007a99;color:white;border-color:#007a99;font-weight:700}#loadBoth{padding:11px}#loadStatus{font-size:12px;color:#607186;overflow-wrap:anywhere}main{grid-template-columns:minmax(0,1fr);gap:16px}main>section{background:#0d1926;color:#f1f5f9;overflow:hidden;border:1px solid #253547;box-shadow:0 5px 15px #14263a15;margin:0!important}main>section>div:first-child{background:#081019;padding:8px}#stage{width:100%;max-width:360px;max-width:min(360px,55vh * 9 / 16);background:#000;position:relative;border-radius:12px;overflow:hidden}#videoEl{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}#emptyStage{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#9baabd;font-size:13px;padding:10px}#stage .wm-box,#spokenOverlay,#insceneOverlay{pointer-events:none;cursor:default;touch-action:auto}#spokenOverlay{left:50%;transform:translateX(-50%);max-width:94%;width:max-content}#spokenBox,.stage-overlay-text{white-space:pre-wrap;overflow-wrap:anywhere;paint-order:stroke fill;font-weight:800}#insceneOverlay{max-width:94%;width:max-content;text-align:center}#playBtn,#toggleZhBtn{background:#1b2b3d;color:#fff;border-color:#475569}#timeSlider{width:100%}main>div>section,main>div>details{background:white;border:1px solid var(--border);border-radius:16px;padding:14px}#cueSelect{max-width:120px}#cueZhInput{font-size:16px}#cueEnInput{font-size:16px}#cueStartInput,#cueEndInput{font-size:16px}.grid-cols-1{grid-template-columns:minmax(0,1fr)}#exportProgressBar{background:#00d5ff;height:8px;border-radius:8px}#cueList button{background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0}#cueList button:focus{background:#e5f6fb}summary{cursor:pointer}#fixedHint{font-size:12px;color:#607186}#resultLink{display:block;margin-top:8px;color:#007a99;overflow-wrap:anywhere} @media(min-width:850px){main{grid-template-columns:minmax(300px,400px) minmax(0,1fr)}main>section{position:sticky;top:12px}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:20px}}
 
-v.addEventListener('error',()=>{if(videoReady){videoReady=false;$('logo').hidden=true;$('status').textContent='视频播放失败：'+(v.error?.code||'未知')+' '+(v.error?.message||'')}});
-v.addEventListener('playing',()=>{$('status').textContent='正在播放 · '+v.videoWidth+'×'+v.videoHeight+' / '+v.duration.toFixed(2)+'秒'});v.addEventListener('pause',()=>{if(videoReady&&!v.ended)$('status').textContent='已暂停 · '+v.currentTime.toFixed(2)+' / '+v.duration.toFixed(2)+'秒'});v.addEventListener('ended',()=>{if(videoReady)$('status').textContent='播放结束 · '+v.duration.toFixed(2)+'秒'});
-const loadSrt=$('sf').onchange;$('vf').onchange=null;$('sf').onchange=null;
-$('runtime').textContent='编辑器已启动，请选择两个文件后点击加载。';
-$('loadBoth').onclick=async()=>{if(!$('vf').files.length||!$('sf').files.length){$('runtime').textContent='请选择视频和字幕';return}if(rec?.state==='recording')return;$('loadBoth').disabled=true;$('runtime').textContent='正在读取两个文件';try{await loadSrt();$('runtime').textContent='字幕 '+cues.length+' 句';await loadLocalVideo($('vf').files[0]);$('runtime').textContent='视频和 '+cues.length+' 句字幕已加载'}catch(e){$('status').textContent=e.message;$('runtime').textContent='字幕 '+cues.length+' 句；视频加载失败'}finally{$('loadBoth').disabled=false}};
-</script></html>
+
+#stage .wm-box,#spokenOverlay,#insceneOverlay .inscene-item{pointer-events:auto;touch-action:none;cursor:grab}#insceneOverlay{position:absolute;inset:0;max-width:none;width:100%;transform:none;pointer-events:none}#insceneOverlay .inscene-item{position:absolute;transform:translateX(-50%);max-width:94%;width:max-content;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;paint-order:stroke fill;line-height:1.18}#positionPanel{display:grid;gap:10px}#positionPanel .position-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#positionPanel input[type=range]{flex:1;min-width:100px}#positionPanel input[type=number]{width:76px}#positionPanel output{font-size:12px;min-width:40px}#positionPanel button{font-size:12px}#positionPanel label{font-size:13px}#positionPanel .note{font-size:12px;color:var(--muted-foreground)}#stage .dragging{outline:1px dashed #00d5ff}#stage video{touch-action:manipulation}#positionPanel [hidden]{display:none!important}
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
+  <div class="max-w-5xl mx-auto space-y-4">
+    <!-- Top Compact Toolbar -->
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">本地预览</span></h1>
+        <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
+      </div>
+      <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择 SRT / JSON <input id="subFile" type="file"></label><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
+    </header>
+
+    <!-- Main Responsive Grid: Single column mobile (like reference screenshot), 2-col desktop -->
+    <main class="grid grid-cols-1 lg:grid-cols-[minmax(300px,400px)_1fr] gap-4 items-start">
+      <!-- Video Preview Card (Dark player aesthetic matching screenshot) -->
+      <section class="rounded-2xl overflow-hidden shadow-lg border border-slate-800 bg-[#0d1926] text-slate-100 lg:sticky lg:top-4">
+        <div class="relative flex items-center justify-center bg-[#081019] p-2 sm:p-3">
+          <div id="stage" class="relative w-full max-w-[360px] mx-auto overflow-hidden rounded-xl bg-black select-none" style="aspect-ratio: 9 / 16;">
+            <video id="videoEl" class="w-full h-full object-contain hidden" playsinline webkit-playsinline preload="auto"></video>
+            <div id="emptyStage">尚未载入视频</div><img id="previewBg" hidden alt="" />
+
+            <!-- Drag Info Badge -->
+            <div id="dragBadge" class="drag-badge">X: 812 / Y: 96</div>
+
+            <!-- Permanent GRCN Watermark (Draggable 2D) -->
+            <div id="wmOverlay" class="wm-box" title="拖动水印可自由定位">
+              <img id="wmImg" alt="GRCN" class="w-full h-auto block pointer-events-none" />
+            </div>
+
+            <!-- Unspoken On-Screen Caption (NO blue bar, Draggable 2D) -->
+            <div id="insceneOverlay" class="drag-cue-inscene stage-overlay-text hidden" title="拖动画面文字调整位置"></div>
+
+            <!-- Spoken Subtitle Bar (Cyan bar + bold outlined white text, Draggable Y) -->
+            <div id="spokenOverlay" class="drag-cue left-1/2 -translate-x-1/2 hidden" title="上下拖动蓝条调整字幕高度">
+              <div id="spokenBox" class="stage-overlay-text text-center"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scrubber & Playback Controls -->
+        <div class="px-4 pt-2 pb-3 space-y-2.5">
+          <input id="timeSlider" type="range" min="0" max="0" step="0.001" value="0" class="cyan-slider w-full" />
+          <div class="flex items-center justify-between gap-2">
+            <button id="playBtn" class="px-4 py-1.5 rounded-lg bg-[#1b2b3d] hover:bg-[#243850] border border-slate-600/50 text-xs font-semibold transition">播放</button>
+            <span id="timeReadout" class="font-mono tabular-nums text-xs sm:text-sm text-slate-200">0.00 / 0.00 s</span>
+            <button id="toggleZhBtn" class="px-3.5 py-1.5 rounded-lg bg-[#1b2b3d] hover:bg-[#243850] border border-slate-600/50 text-xs font-semibold transition">隐藏中文</button>
+          </div>
+          <p class="text-center text-xs text-slate-400">拖动蓝底字幕、嵌字和水印即可调整位置</p>
+        </div>
+      </section>
+
+      <!-- Right Side Control Cards -->
+      <div class="space-y-4 min-w-0">
+        <!-- Card 1: 逐句校对 -->
+        <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)]">逐句校对</h2>
+            <div class="flex items-center gap-1.5">
+              <button id="prevCueBtn" class="w-8 h-8 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:opacity-80 text-sm font-bold flex items-center justify-center" title="上一句">&lt;</button>
+              <select id="cueSelect" class="h-8 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-medium max-w-[160px] text-[var(--foreground)]"></select>
+              <button id="nextCueBtn" class="w-8 h-8 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:opacity-80 text-sm font-bold flex items-center justify-center" title="下一句">&gt;</button>
+              <button id="addCueBtn" class="h-8 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:opacity-80 text-xs font-medium" title="新增字幕">+ 新增</button>
+              <button id="delCueBtn" class="h-8 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:text-red-500 text-xs font-medium" title="删除当前字幕">删除</button>
+            </div>
+          </div>
+
+          <textarea id="cueZhInput" rows="2" class="w-full rounded-xl bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[#00D5FF]" placeholder="输入中文字幕内容..."></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[var(--muted-foreground)]">类型</span>
+              <button id="typeSpokenBtn" class="px-2.5 py-1 rounded-lg border text-xs font-medium transition">出声（蓝底）</button>
+              <button id="typeInsceneBtn" class="px-2.5 py-1 rounded-lg border text-xs font-medium transition">画面文字（无蓝底）</button>
+            </div>
+            <div id="ruleStatus" class="text-xs font-medium"></div>
+          </div>
+
+          <div id="enRefWrap" class="text-xs text-[var(--muted-foreground)] flex items-center gap-2">
+            <span class="shrink-0">原文参考</span>
+            <input id="cueEnInput" type="text" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]" placeholder="可选英文原文" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="flex items-center justify-between gap-2 bg-[var(--background)] px-3 py-2 rounded-xl border border-[var(--border)]">
+              <span class="text-[var(--muted-foreground)] shrink-0">开始（秒）</span>
+              <div class="flex items-center gap-1.5">
+                <input id="cueStartInput" type="number" step="0.001" min="0" class="w-20 px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono tabular-nums text-right text-[var(--foreground)]" />
+                <button id="setStartNowBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:opacity-80 text-[11px] whitespace-nowrap" title="设为当前播放时间">当前</button>
+              </div>
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-[var(--background)] px-3 py-2 rounded-xl border border-[var(--border)]">
+              <span class="text-[var(--muted-foreground)] shrink-0">结束（秒）</span>
+              <div class="flex items-center gap-1.5">
+                <input id="cueEndInput" type="number" step="0.001" min="0" class="w-20 px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono tabular-nums text-right text-[var(--foreground)]" />
+                <button id="setEndNowBtn" class="px-2 py-1 rounded-md border border-[var(--border)] hover:opacity-80 text-[11px] whitespace-nowrap" title="设为当前播放时间">当前</button>
+              </div>
+            </label>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">切换字幕可跳转。调整时间后可播放检查。句中允许中文逗号“，”，结尾禁止逗号或句号。</p>
+        </section>
+
+        <section id="positionPanel" class="rounded-2xl bg-[var(--card)] p-4">
+<h2>位置调整</h2><p class="note">字幕样式和水印图片固定，仅调整位置。直接拖动预览中的文字或水印，也可在此微调。</p>
+<div class="position-row"><label for="spokenHeight">蓝底字幕高度</label><input id="spokenHeight" type="range" min="0" max="90" step="0.1" class="cyan-slider light-track"><output id="spokenHeightVal"></output></div>
+<div id="insPos" hidden><p class="note">当前嵌字独立定位（画面百分比）</p><div class="position-row"><label>X <input id="insX" type="number" min="3" max="97" step="0.1"></label><label>Y <input id="insY" type="number" min="0" max="97" step="0.1"></label><button id="resetIns">重置嵌字</button></div></div>
+<div class="position-row"><label>水印 X <input id="waterX" type="number" min="0" max="100" step="0.1"></label><label>Y <input id="waterY" type="number" min="0" max="100" step="0.1"></label></div><div class="position-row"><button id="waterLeft">左上角</button><button id="waterRight">右上角</button><button id="resetPosition">恢复全片默认位置</button></div><p class="note">SRT 不记录嵌字类型与位置；请保存修改稿 JSON 以便下次恢复。</p>
+</section>
+<!-- Card 2: 全片样式 -->
+        <section hidden class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)]">全片样式</h2>
+            <button id="resetStyleBtn" class="px-3 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:opacity-80 text-xs font-medium">恢复默认样式</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+            <label class="flex items-center gap-2">
+              <span class="text-[var(--muted-foreground)]">底色</span>
+              <input id="bgColorInput" type="color" value="#00D5FF" class="color-chip" />
+              <span id="bgColorHex" class="font-mono text-[var(--muted-foreground)]">#00D5FF</span>
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="text-[var(--muted-foreground)]">字色</span>
+              <input id="textColorInput" type="color" value="#FFFFFF" class="color-chip" />
+            </label>
+            <label class="flex items-center gap-2">
+              <span class="text-[var(--muted-foreground)]">描边</span>
+              <input id="outlineColorInput" type="color" value="#000000" class="color-chip" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
+            <label class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">底框不透明度</span>
+                <span id="bgAlphaVal" class="font-mono tabular-nums">73%</span>
+              </div>
+              <input id="bgAlphaInput" type="range" min="0" max="100" value="73" class="cyan-slider light-track w-full" />
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">字号 (px)</span>
+                <span id="fontSizeVal" class="font-mono tabular-nums">66</span>
+              </div>
+              <input id="fontSizeInput" type="range" min="36" max="96" value="66" class="cyan-slider light-track w-full" />
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">描边粗细</span>
+                <span id="outlineWidthVal" class="font-mono tabular-nums">4.0</span>
+              </div>
+              <input id="outlineWidthInput" type="range" min="0" max="8" step="0.5" value="4" class="cyan-slider light-track w-full" />
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">字幕高度 (MarginV)</span>
+                <span id="marginVVal" class="font-mono tabular-nums">553</span>
+              </div>
+              <input id="marginVInput" type="range" min="60" max="1500" step="1" value="553" class="cyan-slider light-track w-full" />
+            </label>
+          </div>
+          <p id="styleHint" class="text-xs text-[var(--muted-foreground)]">尺寸按 1080 × 1920 计算，字体随设备略有差异。导出 ASS 固定使用 Noto Sans CJK SC 粗体。</p>
+        </section>
+
+        <!-- Card 3: GRCN 水印 -->
+        <section hidden class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)]">GRCN 水印</h2>
+            <label class="flex items-center gap-2 text-xs cursor-pointer font-medium">
+              <input id="wmEnabledInput" type="checkbox" checked class="w-4 h-4 accent-[#00D5FF] rounded" />
+              <span>显示水印</span>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button id="wmTLBtn" class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:opacity-80 text-xs font-medium">左上角</button>
+              <button id="wmTRBtn" class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:opacity-80 text-xs font-medium">右上角</button>
+            </div>
+            <button id="resetWmBtn" class="px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] hover:opacity-80 text-xs font-medium">恢复默认水印</button>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <label class="flex items-center gap-3">
+              <span class="text-[var(--muted-foreground)] w-16 shrink-0">画面占宽</span>
+              <input id="wmWidthInput" type="range" min="8" max="45" step="0.5" value="20.4" class="cyan-slider light-track flex-1" />
+              <span id="wmWidthVal" class="font-mono tabular-nums w-16 text-right">220 px</span>
+            </label>
+            <label class="flex items-center gap-3">
+              <span class="text-[var(--muted-foreground)] w-16 shrink-0">不透明度</span>
+              <input id="wmOpacityInput" type="range" min="15" max="100" step="1" value="100" class="cyan-slider light-track flex-1" />
+              <span id="wmOpacityVal" class="font-mono tabular-nums w-16 text-right">100%</span>
+            </label>
+          </div>
+          <p id="wmPosHint" class="text-xs text-[var(--muted-foreground)] font-mono">当前位置：X=812 px · Y=96 px（直接覆盖不抠图）</p>
+        </section>
+
+        <!-- Action Bar -->
+        <section class="space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="exportVideoBtn" class="px-4 py-2 rounded-xl bg-[#007a99] hover:bg-[#006680] text-white text-xs sm:text-sm font-semibold shadow-sm transition">直接导出视频</button>
+            <button id="saveJsonBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-semibold transition">保存修改稿</button>
+            <button hidden id="copyStyleBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-medium transition">复制样式</button>
+            <button id="exportAssBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-medium transition">导出 ASS</button>
+            <button id="exportSrtBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-medium transition">导出 SRT</button>
+          </div>
+          <a id="resultLink" hidden>保存视频</a><p id="exportStatus" aria-live="polite" class="text-xs"></p><div id="exportProgressWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--border)] p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span id="exportProgressText" class="font-medium text-[var(--foreground)]">正在渲染视频 0%...</span>
+              <button id="cancelExportBtn" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:text-red-500 text-xs font-medium">取消</button>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--background)] overflow-hidden">
+              <div id="exportProgressBar" class="h-full bg-[#00D5FF] transition-all duration-100" style="width: 0%;"></div>
+            </div>
+            <p class="text-[var(--muted-foreground)]">实时录制导出中，请保持当前页面打开（约与视频原时长一致）。</p>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">优先 MOV；浏览器不支持时可选择 H.264/AAC MP4。SRT 不保存蓝底类型，需保留类型请保存修改稿 JSON。</p>
+        </section>
+
+        <!-- Collapsible All Cues Quick Overview -->
+        <details class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3 shadow-sm">
+          <summary class="text-xs sm:text-sm font-semibold cursor-pointer text-[var(--foreground)] select-none">展开全部字幕列表（快速跳转）</summary>
+          <div id="cueList" class="mt-2.5 divide-y divide-[var(--border)] text-xs"></div>
+        </details>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast-pop"></div>
+
+  <script>
+    // Embedded assets injected cleanly after creation
+    const EMBEDDED_WM = "data:image/jpeg;base64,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";
+    const DEFAULT_STATE = {
+      projectName: "未导入视频",
+      canvasW: 1080,
+      canvasH: 1920,
+      duration: 0,
+      style: {
+        bgColor: "#00D5FF",
+        bgAlpha: 73,
+        textColor: "#FFFFFF",
+        outlineColor: "#000000",
+        outlineWidth: 1.815,
+        fontSize: 66,
+        marginV: 553,
+        xbord: 14,
+        ybord: 7
+      },
+      wm: {
+        enabled: true,
+        widthPct: 20.37,
+        opacity: 100,
+        xPx: 812,
+        yPx: 96
+      },
+      cues: []
+    };
+
+    const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
+    let state = deepClone(DEFAULT_STATE);
+    let activeIdx = 0;
+    let currentTime = 0;
+    let showZh = true;
+    let hasVideo = false;
+    let playing = false;
+    let rafId = null;
+    let lastTick = 0;
+
+    // Elements
+    const el = (id) => document.getElementById(id);
+    const stage = el("stage");
+    const videoEl = el("videoEl");
+    const previewBg = el("previewBg");
+    const wmOverlay = el("wmOverlay");
+    const wmImg = el("wmImg");
+    const spokenOverlay = el("spokenOverlay");
+    const spokenBox = el("spokenBox");
+    const insceneOverlay = el("insceneOverlay");
+    const dragBadge = el("dragBadge");
+
+    wmImg.src = EMBEDDED_WM;
+
+    function showToast(msg) {
+      const t = el("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function hexToRgba(hex, alphaPct) {
+      const h = hex.replace("#", "");
+      const r = parseInt(h.slice(0, 2), 16) || 0;
+      const g = parseInt(h.slice(2, 4), 16) || 0;
+      const b = parseInt(h.slice(4, 6), 16) || 0;
+      return `rgba(${r},${g},${b},${(alphaPct / 100).toFixed(2)})`;
+    }
+
+    function hexAlphaToAss(hex, alphaPct) {
+      const h = hex.replace("#", "").toUpperCase();
+      const r = h.slice(0, 2), g = h.slice(2, 4), b = h.slice(4, 6);
+      const a = Math.round((1 - alphaPct / 100) * 255).toString(16).toUpperCase().padStart(2, "0");
+      return `&H${a}${b}${g}${r}`;
+    }
+
+    function makeTextShadow(color, px) {
+      if (px <= 0.1) return "none";
+      const d = px.toFixed(1);
+      const d2 = (px * 0.7).toFixed(1);
+      return [
+        `${d}px 0 0 ${color}`, `-${d}px 0 0 ${color}`,
+        `0 ${d}px 0 ${color}`, `0 -${d}px 0 ${color}`,
+        `${d2}px ${d2}px 0 ${color}`, `-${d2}px ${d2}px 0 ${color}`,
+        `${d2}px -${d2}px 0 ${color}`, `-${d2}px -${d2}px 0 ${color}`
+      ].join(",");
+    }
+
+    function updateSliderFill(input) {
+      const min = parseFloat(input.min) || 0;
+      const max = parseFloat(input.max) || 100;
+      const val = parseFloat(input.value) || 0;
+      const pct = max>min?((val-min)/(max-min))*100:0;
+      const track = input.classList.contains("light-track") ? "#cbd5e1" : "#2b3440";
+      input.style.background = `linear-gradient(to right, #00D5FF 0%, #00D5FF ${pct}%, ${track} ${pct}%, ${track} 100%)`;
+    }
+
+    function checkCueRules(cue) {
+      const issues = [];
+      const txt = (cue.zh || "").trim();
+      if (/[，,。、]+$/.test(txt)) issues.push("结尾不能有逗号/句号");
+      if (/[\u4e00-\u9fff]\s+[A-Za-z0-9]|[A-Za-z0-9]\s+[\u4e00-\u9fff]/.test(txt)) issues.push("存在盘古空格");
+      if (/[\[\]]/.test(txt)) issues.push("含方括号 []");
+      if (cue.end <= cue.start) issues.push("结束时间需大于开始时间");
+      return issues;
+    }
+
+    function autoFixText(txt) {
+      const parts = txt.split(/\s*，\s*/).map((p) => {
+        let s = p.replace(/\s{2,}/g, " ").trim();
+        let prev = null;
+        while (prev !== s) {
+          prev = s;
+          s = s.replace(/([\u4e00-\u9fff])\s+([A-Za-z0-9])/g, "$1$2");
+          s = s.replace(/([A-Za-z0-9])\s+([\u4e00-\u9fff])/g, "$1$2");
+        }
+        return s;
+      }).filter(Boolean);
+      return parts.join("，").replace(/[\[\]]/g, "").replace(/[。，、,]+$/, "").trim();
+    }
+
+    function cueText(type,t){return state.cues.filter(c=>(c.type===type)&&t>=c.start&&t<c.end&&c.zh.trim()).map(c=>c.zh).join("\n")}
+    const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+    function liveInscene(t){return state.cues.filter(c=>c.type==='inscene'&&t>=c.start&&t<c.end&&c.zh.trim())}
+    function ix(c){return c.posX??state.canvasW/2} function iy(c){return c.posY??state.canvasH*.22}
+    function wmBounds(){const ww=state.canvasW*state.wm.widthPct/100;return [state.canvasW-ww,Math.max(0,state.canvasH-ww*(wmImg.naturalHeight||1)/(wmImg.naturalWidth||1))]}
+    function clampWm(){const [x,y]=wmBounds();state.wm.xPx=clamp(state.wm.xPx,0,x);state.wm.yPx=clamp(state.wm.yPx,0,y)}
+    function syncPositions(){const w=state.canvasW,h=state.canvasH;const put=(id,value)=>{if(document.activeElement!==el(id))el(id).value=Number(value).toFixed(1)};put('spokenHeight',state.style.marginV/h*100);el('spokenHeightVal').textContent=(state.style.marginV/h*100).toFixed(1)+'%';put('waterX',state.wm.xPx/w*100);put('waterY',state.wm.yPx/h*100);const c=state.cues[activeIdx];el('insPos').hidden=c?.type!=='inscene';if(c?.type==='inscene'){put('insX',ix(c)/w*100);put('insY',iy(c)/h*100)}}
+    const insNodes=new Map();
+    function syncStageOverlay() {
+      const scale=stage.clientWidth/state.canvasW||.3,s=state.style,w=state.wm;
+      wmOverlay.style.display=hasVideo?'block':'none';wmOverlay.style.width=w.widthPct+'%';wmOverlay.style.left=w.xPx/state.canvasW*100+'%';wmOverlay.style.top=w.yPx/state.canvasH*100+'%';
+      const text=hasVideo&&showZh?cueText('spoken',currentTime):'';spokenOverlay.classList.toggle('hidden',!text);spokenBox.textContent=text;const fs=s.fontSize*scale;spokenBox.style.fontSize=fs+'px';spokenBox.style.color='#fff';spokenBox.style.webkitTextStroke=(fs*.055)+'px black';spokenBox.style.textShadow='none';spokenOverlay.style.bottom=s.marginV/state.canvasH*100+'%';spokenBox.style.backgroundColor=hexToRgba(s.bgColor,s.bgAlpha);spokenBox.style.padding=s.ybord*scale+'px '+s.xbord*scale+'px';
+      const live=hasVideo&&showZh?liveInscene(currentTime):[];insceneOverlay.classList.toggle('hidden',!live.length);
+      for(const [cue,node] of insNodes)if(!live.includes(cue)){node.remove();insNodes.delete(cue)}
+      for(const cue of live){let node=insNodes.get(cue);if(!node){node=document.createElement('div');node.className='inscene-item';insceneOverlay.append(node);insNodes.set(cue,node);bindDrag(node,(dx,dy)=>{cue.posX=clamp(ix(cue)+dx,state.canvasW*.03,state.canvasW*.97);cue.posY=clamp(iy(cue)+dy,0,state.canvasH*.97)},()=>selectCue(state.cues.indexOf(cue),false))}node.textContent=cue.zh;node.style.left=ix(cue)/state.canvasW*100+'%';node.style.top=iy(cue)/state.canvasH*100+'%';node.style.fontSize=fs*.8+'px';node.style.color='#fff';node.style.webkitTextStroke=fs*.8*.055+'px black';}
+      el('timeReadout').textContent=`${currentTime.toFixed(2)} / ${state.duration.toFixed(2)} s`;el('timeSlider').max=state.duration;el('timeSlider').value=currentTime;updateSliderFill(el('timeSlider'));syncPositions();
+    }
+    function bindDrag(node,move,choose){let x,y,pid=null;node.addEventListener('pointerdown',e=>{if(!hasVideo||exportState)return;e.preventDefault();stopPlayback();if(choose)choose();pid=e.pointerId;x=e.clientX;y=e.clientY;node.setPointerCapture(pid);node.classList.add('dragging')});node.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const r=stage.getBoundingClientRect();move((e.clientX-x)*state.canvasW/r.width,(e.clientY-y)*state.canvasH/r.height);x=e.clientX;y=e.clientY;syncStageOverlay()});const done=e=>{if(e.pointerId===pid){pid=null;node.classList.remove('dragging')}};node.addEventListener('pointerup',done);node.addEventListener('pointercancel',done);node.addEventListener('lostpointercapture',done)}
+    bindDrag(spokenOverlay,(_,dy)=>state.style.marginV=clamp(state.style.marginV-dy,0,state.canvasH*.9));bindDrag(wmOverlay,(dx,dy)=>{state.wm.xPx+=dx;state.wm.yPx+=dy;clampWm()});
+    el('spokenHeight').oninput=e=>{state.style.marginV=state.canvasH*Number(e.target.value)/100;syncStageOverlay()};
+    for(const [id,k,dim] of [['insX','posX','canvasW'],['insY','posY','canvasH']])el(id).onchange=e=>{const c=state.cues[activeIdx];if(c?.type==='inscene'){c[k]=state[dim]*clamp(Number(e.target.value)||0,id==='insX'?3:0,97)/100;setTime(c.start+Math.min(.05,(c.end-c.start)/2));syncStageOverlay()}};
+    for(const [id,k,dim] of [['waterX','xPx','canvasW'],['waterY','yPx','canvasH']])el(id).onchange=e=>{state.wm[k]=state[dim]*(Number(e.target.value)||0)/100;clampWm();syncStageOverlay()};
+    el('waterLeft').onclick=()=>{state.wm.xPx=state.canvasW*.0444;state.wm.yPx=state.canvasH*.05;clampWm();syncStageOverlay()};el('waterRight').onclick=()=>{state.wm.xPx=state.canvasW*812/1080;state.wm.yPx=state.canvasH*.05;clampWm();syncStageOverlay()};
+    el('resetIns').onclick=()=>{const c=state.cues[activeIdx];if(c?.type==='inscene'){delete c.posX;delete c.posY;syncStageOverlay()}};
+    el('resetPosition').onclick=()=>{state.style.marginV=state.canvasH*553/1920;el('waterRight').click();for(const c of state.cues){delete c.posX;delete c.posY}syncStageOverlay()};
+
+    function renderRuleBadge() {
+      const cue = state.cues[activeIdx];
+      const box = el("ruleStatus");
+      if (!cue) { box.innerHTML = ""; return; }
+      const issues = checkCueRules(cue);
+      if (issues.length === 0) {
+        box.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">✓ 符合规范（句中逗号已允许）</span>`;
+      } else {
+        box.innerHTML = `<span class="text-amber-600 dark:text-amber-400">${issues.join(" · ")}</span> <button id="quickFixBtn" class="ml-1 underline text-[#0099bd] font-semibold">一键修复</button>`;
+        const btn = el("quickFixBtn");
+        if (btn) btn.onclick = () => {
+          cue.zh = autoFixText(cue.zh);
+          el("cueZhInput").value = cue.zh;
+          renderCueSelector();
+          renderRuleBadge();
+          syncStageOverlay();
+          showToast("已按 GRCN 规则修复标点与空格");
+        };
+      }
+    }
+
+    function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+    function renderCueSelector() {
+      const sel = el("cueSelect");
+      sel.innerHTML = state.cues.map((c, i) => {
+        const tag = c.type === "inscene" ? "[嵌字]" : "";
+        const label = `${i + 1}. ${tag}${(c.zh || "（空）").slice(0, 10)}`;
+        return `<option value="${i}" ${i === activeIdx ? "selected" : ""}>${esc(label)}</option>`;
+      }).join("");
+
+      const list = el("cueList");
+      list.innerHTML = state.cues.map((c, i) => {
+        const isAct = i === activeIdx;
+        const badge = c.type === "inscene"
+          ? `<span class="px-1.5 py-0.5 rounded bg-slate-500/20 text-[var(--muted-foreground)] text-[11px]">无蓝底</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-[#00D5FF]/20 text-[#0099bd] text-[11px]">蓝底</span>`;
+        return `<button data-idx="${i}" class="w-full text-left py-2 px-2 rounded-lg flex items-center justify-between gap-2 hover:bg-[var(--background)] ${isAct ? 'bg-[var(--background)] font-semibold' : ''}">
+          <span class="font-mono text-[var(--muted-foreground)] shrink-0">${c.start.toFixed(2)}-${c.end.toFixed(2)}</span>
+          <span class="truncate flex-1">${esc(c.zh || "（空）")}</span>
+          ${badge}
+        </button>`;
+      }).join("");
+      list.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => selectCue(parseInt(b.dataset.idx, 10), true);
+      });
+    }
+
+    function syncInputsFromState() {
+      const s = state.style;
+      el("bgColorInput").value = s.bgColor;
+      el("bgColorHex").textContent = s.bgColor.toUpperCase();
+      el("textColorInput").value = s.textColor;
+      el("outlineColorInput").value = s.outlineColor;
+      el("bgAlphaInput").value = s.bgAlpha;
+      el("bgAlphaVal").textContent = `${s.bgAlpha}%`;
+      el("fontSizeInput").value = s.fontSize;
+      el("fontSizeVal").textContent = `${s.fontSize}`;
+      el("outlineWidthInput").value = s.outlineWidth;
+      el("outlineWidthVal").textContent = `${Number(s.outlineWidth).toFixed(1)}`;
+      el("marginVInput").max = Math.max(1000, Math.round(state.canvasH * 0.8));
+      el("marginVInput").value = s.marginV;
+      el("marginVVal").textContent = `${Math.round(s.marginV)}`;
+
+      el("wmEnabledInput").checked = state.wm.enabled;
+      el("wmWidthInput").value = state.wm.widthPct;
+      el("wmOpacityInput").value = state.wm.opacity;
+
+      ["bgAlphaInput", "fontSizeInput", "outlineWidthInput", "marginVInput", "wmWidthInput", "wmOpacityInput"].forEach((id) => updateSliderFill(el(id)));
+      el("styleHint").textContent = `尺寸按 ${state.canvasW} × ${state.canvasH} 计算，字体随设备略有差异。导出 ASS 固定使用 Noto Sans CJK SC 粗体。`;
+      el("canvasInfo").textContent = `${state.projectName} · ${state.canvasW} × ${state.canvasH}`;
+    }
+
+    function selectCue(idx, jump = false) {
+      if (state.cues.length === 0) {activeIdx=0; for(const id of ["cueZhInput","cueEnInput","cueStartInput","cueEndInput"])el(id).value="";renderCueSelector();renderRuleBadge();syncStageOverlay();return;}
+      activeIdx = Math.max(0, Math.min(state.cues.length - 1, idx));
+      const c = state.cues[activeIdx];
+      el("cueZhInput").value = c.zh || "";
+      el("cueEnInput").value = c.en || "";
+      el("cueStartInput").value = Number(c.start).toFixed(3);
+      el("cueEndInput").value = Number(c.end).toFixed(3);
+
+      const isIns = c.type === "inscene";
+      el("typeSpokenBtn").className = `px-2.5 py-1 rounded-lg border text-xs font-medium transition ${!isIns ? "bg-[#00D5FF]/20 border-[#00D5FF] text-[#008fb3]" : "bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]"}`;
+      el("typeInsceneBtn").className = `px-2.5 py-1 rounded-lg border text-xs font-medium transition ${isIns ? "bg-slate-500/20 border-slate-400 text-[var(--foreground)]" : "bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]"}`;
+
+      if (jump) {
+        const target = Math.min(state.duration, Math.max(0, c.start + Math.min(.05,(c.end-c.start)/2)));
+        setTime(target);
+      }
+      renderCueSelector();
+      renderRuleBadge();
+      syncStageOverlay();
+    }
+
+    function setTime(t) {
+      currentTime = Math.max(0, Math.min(state.duration, t));
+      if (hasVideo && Math.abs(videoEl.currentTime - currentTime) > 0.04) {
+        videoEl.currentTime = currentTime;
+      }
+      syncStageOverlay();
+    }
+
+    // Native video is the only clock; no simulated playback.
+    function stopPlayback(){videoEl.pause();playing=false;el("playBtn").textContent="播放";if(rafId)cancelAnimationFrame(rafId);rafId=null;}
+    function tick(){currentTime=videoEl.currentTime||0;syncStageOverlay();if(!videoEl.paused&&!videoEl.ended)rafId=requestAnimationFrame(tick);else rafId=null;}
+    videoEl.addEventListener("play",()=>{playing=true;el("playBtn").textContent="暂停";if(!rafId)rafId=requestAnimationFrame(tick)});
+    for(const ev of ["pause","ended","seeked","timeupdate"])videoEl.addEventListener(ev,()=>{currentTime=videoEl.currentTime||0;syncStageOverlay();if(videoEl.paused||videoEl.ended){playing=false;el("playBtn").textContent="播放";}});
+    el("playBtn").onclick=async()=>{if(!hasVideo)return showToast("请先加载视频");if(exportState)return;if(!videoEl.paused)return stopPlayback();try{if(videoEl.ended)videoEl.currentTime=0;await videoEl.play()}catch(e){el("loadStatus").textContent="播放失败："+e.message;showToast("播放失败")}};
+
+    el("timeSlider").oninput = (e) => {
+      stopPlayback();
+      setTime(parseFloat(e.target.value));
+    };
+
+    el("toggleZhBtn").onclick = () => {
+      showZh = !showZh;
+      el("toggleZhBtn").textContent = showZh ? "隐藏中文" : "显示中文";
+      syncStageOverlay();
+    };
+
+    // Cue Editing Controls
+    el("prevCueBtn").onclick = () => selectCue(activeIdx - 1, true);
+    el("nextCueBtn").onclick = () => selectCue(activeIdx + 1, true);
+    el("cueSelect").onchange = (e) => selectCue(parseInt(e.target.value, 10), true);
+
+    el("cueZhInput").oninput = (e) => {
+      const c = state.cues[activeIdx];
+      if (!c) return;
+      c.zh = e.target.value;
+      renderCueSelector();
+      renderRuleBadge();
+      syncStageOverlay();
+    };
+    el("cueEnInput").oninput = (e) => {
+      const c = state.cues[activeIdx];
+      if (c) c.en = e.target.value;
+    };
+    el("cueStartInput").onchange = (e) => {
+      const c = state.cues[activeIdx];
+      if (!c) return;
+      c.start = Math.max(0, parseFloat(e.target.value) || 0);
+      renderCueSelector(); renderRuleBadge(); syncStageOverlay();
+    };
+    el("cueEndInput").onchange = (e) => {
+      const c = state.cues[activeIdx];
+      if (!c) return;
+      c.end = Math.max(0, parseFloat(e.target.value) || 0);
+      renderCueSelector(); renderRuleBadge(); syncStageOverlay();
+    };
+    el("setStartNowBtn").onclick = () => {
+      const c = state.cues[activeIdx];
+      if (!c) return;
+      c.start = Number(currentTime.toFixed(2));
+      el("cueStartInput").value = c.start.toFixed(2);
+      renderCueSelector(); renderRuleBadge(); syncStageOverlay();
+    };
+    el("setEndNowBtn").onclick = () => {
+      const c = state.cues[activeIdx];
+      if (!c) return;
+      c.end = Number(currentTime.toFixed(2));
+      el("cueEndInput").value = c.end.toFixed(2);
+      renderCueSelector(); renderRuleBadge(); syncStageOverlay();
+    };
+    el("typeSpokenBtn").onclick = () => {
+      const c = state.cues[activeIdx];
+      if (!c) return;
+      c.type = "spoken";
+      selectCue(activeIdx, false);
+    };
+    el("typeInsceneBtn").onclick = () => {
+      const c = state.cues[activeIdx];
+      if (!c) return;
+      c.type = "inscene";
+      if (c.posX == null) c.posX = Math.round(state.canvasW / 2);
+      if (c.posY == null) c.posY = Math.round(state.canvasH * 0.22);
+      selectCue(activeIdx, false);
+    };
+    el("addCueBtn").onclick = () => {
+      if(!hasVideo)return showToast("请先加载视频");
+      const st = Math.min(currentTime,Math.max(0,state.duration-.1));
+      const en = Number(Math.min(state.duration, st + 2.0).toFixed(2));
+      state.cues.push({ type: "spoken", start: st, end: en, zh: "新字幕内容", en: "" });
+      state.cues.sort((a, b) => a.start - b.start);
+      const ni = state.cues.findIndex((x) => x.start === st && x.zh === "新字幕内容");
+      selectCue(ni >= 0 ? ni : state.cues.length - 1, false);
+      showToast("已新增一条字幕");
+    };
+    el("delCueBtn").onclick = () => {
+      if (!state.cues.length) return;
+      state.cues.splice(activeIdx, 1);
+      selectCue(Math.min(activeIdx, state.cues.length - 1), false);
+      showToast("已删除该条字幕");
+    };
+
+    let objectURL=null,sourceHasAudio=null,loadedFile=null,loadedSub=null;
+    const signature='0164003effe1001c6764003eacd940801cfea6a0202028000003000800f42400784020cb01000668eae09cb22cfdf8f800';
+    function repairKnownLevel(bytes){const sig=signature.match(/../g).map(x=>parseInt(x,16));for(let p=4;p+sig.length<=Math.min(bytes.length,4*1024*1024);p++){if(bytes[p-4]!==97||bytes[p-3]!==118||bytes[p-2]!==99||bytes[p-1]!==67||bytes[p]!==1)continue;if(sig.every((b,i)=>bytes[p+i]===b)){bytes[p+3]=41;bytes[p+11]=41;return true}}return false}
+    function detectAudioTrack(bytes){const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let moov=false,audio=false,known=false,invalid=false;const tag=p=>String.fromCharCode(...bytes.subarray(p,p+4));function walk(a,z,depth){for(let p=a;p+8<=z;){let n=d.getUint32(p),h=8,k=tag(p+4);if(n===1){if(p+16>z){invalid=true;return}n=Number(d.getBigUint64(p+8));h=16}if(n===0)n=z-p;if(n<h||p+n>z){invalid=true;return}if(k==='moov'&&depth===0){moov=true;walk(p+h,p+n,1)}else if(depth===1&&k==='trak'||depth===2&&k==='mdia')walk(p+h,p+n,depth+1);else if(depth===3&&k==='hdlr'&&n>=h+12){let t=tag(p+h+8);if(t==='soun')audio=true;if(t==='soun'||t==='vide')known=true}p+=n}}walk(0,bytes.length,0);return audio?true:moov&&known&&!invalid?false:null}
+    function dataURL(blob){return new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result);f.onerror=()=>reject(f.error);f.readAsDataURL(blob)})}
+    function attemptVideo(src){return new Promise((resolve,reject)=>{let timer;const clear=()=>{clearTimeout(timer);videoEl.removeEventListener('loadedmetadata',ok);videoEl.removeEventListener('loadeddata',ok);videoEl.removeEventListener('error',bad)};const ok=()=>{clear();resolve()};const bad=()=>{clear();reject(Error('媒体错误 '+(videoEl.error?.code||'未知')+' '+(videoEl.error?.message||'')))};videoEl.addEventListener('loadedmetadata',ok);videoEl.addEventListener('loadeddata',ok);videoEl.addEventListener('error',bad);timer=setTimeout(()=>{clear();reject(Error('读取超时'))},12000);videoEl.src=src;videoEl.load()})}
+    function lockStyle(){const k=state.canvasW/1080;state.style={...DEFAULT_STATE.style,fontSize:66*k,outlineWidth:66*k*.055/2,marginV:state.canvasH*553/1920,xbord:14*k,ybord:7*k};state.wm={...DEFAULT_STATE.wm,xPx:state.canvasW*812/1080,yPx:state.canvasH*.05}}
+    async function loadLocalVideo(f){stopPlayback();hasVideo=false;sourceHasAudio=null;state.duration=0;currentTime=0;videoEl.removeAttribute('src');videoEl.load();if(objectURL)URL.revokeObjectURL(objectURL);videoEl.classList.add('hidden');el('emptyStage').classList.remove('hidden');syncStageOverlay();const type=/\.mov$/i.test(f.name)?'video/quicktime':/\.webm$/i.test(f.name)?'video/webm':'video/mp4';let blob=new Blob([f],{type}),fixed=false;if((type==='video/mp4'||type==='video/quicktime')&&f.size<=80*1024*1024){let bytes=new Uint8Array(await f.arrayBuffer());sourceHasAudio=detectAudioTrack(bytes);if(type==='video/mp4'&&(fixed=repairKnownLevel(bytes)))blob=new Blob([bytes],{type})}objectURL=URL.createObjectURL(blob);let errors=[];for(const method of blob.size<=32*1024*1024?['Blob','Base64']:['Blob']){try{el('loadStatus').textContent='读取视频 · '+method;await attemptVideo(method==='Blob'?objectURL:await dataURL(blob));if(!videoEl.videoWidth||!Number.isFinite(videoEl.duration))throw Error('视频元数据无效');hasVideo=true;state.projectName=f.name.replace(/\.[^.]+$/,'');state.canvasW=videoEl.videoWidth;state.canvasH=videoEl.videoHeight;state.duration=videoEl.duration;lockStyle();stage.style.aspectRatio=state.canvasW+' / '+state.canvasH;stage.style.maxWidth='min(360px, '+(55*state.canvasW/state.canvasH)+'vh)';videoEl.classList.remove('hidden');el('emptyStage').classList.add('hidden');syncInputsFromState();syncStageOverlay();return method+(fixed?' · 已修正 H.264 标头':'')+(sourceHasAudio===false?' · 无音轨':'')}catch(e){errors.push(method+': '+e.message)}}throw Error(errors.join('；'))}
+    function parseSrtTime(s){const m=s.trim().match(/^(\d+):(\d{2}):(\d{2})[,.](\d{1,3})(?:\s|$)/);return m?+m[1]*3600+ +m[2]*60+ +m[3]+Number('0.'+m[4]):NaN}
+    function validCue(c){return c&&Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.start>=0&&c.end>c.start&&typeof c.zh==='string'}
+    function parseSrt(text){return text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim().split(/\n\s*\n/).map(b=>{const lines=b.split('\n'),i=lines.findIndex(l=>l.includes('-->'));if(i<0)return null;const [a,z]=lines[i].split('-->');return {type:'spoken',start:parseSrtTime(a),end:parseSrtTime(z),zh:lines.slice(i+1).join('\n'),en:''}}).filter(validCue)}
+    async function loadSub(f){const bytes=new Uint8Array(await f.arrayBuffer()),enc=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':'utf-8';let txt;try{txt=new TextDecoder(enc,{fatal:true}).decode(bytes)}catch{txt=new TextDecoder('gb18030').decode(bytes)}let cues;if(/^\s*[\[{]/.test(txt)&&/\.json$/i.test(f.name)){const d=JSON.parse(txt),kx=state.canvasW/(Number(d.canvasW)||state.canvasW),ky=state.canvasH/(Number(d.canvasH)||state.canvasH);cues=(Array.isArray(d)?d:d.cues||[]).filter(validCue).map(c=>({type:c.type==='inscene'?'inscene':'spoken',start:c.start,end:c.end,zh:c.zh,en:String(c.en||''),...(Number.isFinite(c.posX)?{posX:clamp(c.posX*kx,state.canvasW*.03,state.canvasW*.97)}:{}),...(Number.isFinite(c.posY)?{posY:clamp(c.posY*ky,0,state.canvasH*.97)}:{})}));if(Number.isFinite(d.style?.marginV))state.style.marginV=clamp(d.style.marginV*ky,0,state.canvasH*.9);if(Number.isFinite(d.wm?.xPx))state.wm.xPx=d.wm.xPx*kx;if(Number.isFinite(d.wm?.yPx))state.wm.yPx=d.wm.yPx*ky;clampWm()}else cues=parseSrt(txt);if(!cues.length)throw Error('未识别有效 SRT / JSON 字幕');state.cues=cues.sort((a,b)=>a.start-b.start);selectCue(0,false);return cues.length}
+    el('loadBoth').onclick=async()=>{if(exportState)return;const f=el('videoFile').files[0],sub=el('subFile').files[0];if(!f&&!sub)return showToast('请选择视频或字幕');el('loadBoth').disabled=true;try{const method=f&&(f!==loadedFile||!hasVideo)?await loadLocalVideo(f):'已载入';if(f)loadedFile=f;const n=sub&&sub!==loadedSub?await loadSub(sub):state.cues.length;if(sub)loadedSub=sub;selectCue(0,false);el('loadStatus').textContent=(hasVideo?'已加载 '+state.canvasW+'×'+state.canvasH+' / '+state.duration.toFixed(2)+'秒 · '+method:'尚未载入视频')+' · '+n+' 句字幕'}catch(e){el('loadStatus').textContent='加载失败：'+e.message}finally{el('loadBoth').disabled=false}};
+    videoEl.addEventListener('error',()=>{if(hasVideo){hasVideo=false;syncStageOverlay();el('loadStatus').textContent='播放失败：'+(videoEl.error?.message||videoEl.error?.code)}});
+
+    // Export Helpers
+    function downloadFile(name, content, mime = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function fmtSrt(sec) {
+      const ms = Math.round(Math.max(0, sec) * 1000);
+      const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000), r = ms % 1000;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(r).padStart(3, "0")}`;
+    }
+
+    function fmtAss(sec) {
+      const cs = Math.round(Math.max(0, sec) * 100);
+      const h = Math.floor(cs / 360000), m = Math.floor((cs % 360000) / 6000), s = Math.floor((cs % 6000) / 100), c = cs % 100;
+      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(c).padStart(2, "0")}`;
+    }
+
+    el("saveJsonBtn").onclick = () => {
+      const payload = {
+        format: "grcn-fansub-revision-v1",
+        savedAt: new Date().toISOString(),
+        ...state
+      };
+      downloadFile(`${state.projectName}_修改稿.json`, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+      showToast("已保存修改稿 JSON，可发回聊天重压");
+    };
+
+    el("copyStyleBtn").onclick = async () => {
+      const s = state.style, w = state.wm;
+      const assBg = hexAlphaToAss(s.bgColor, s.bgAlpha);
+      const wmWpx = Math.round((w.widthPct / 100) * state.canvasW);
+      const summary = [
+        `[GRCN 字幕样式参数 (${state.canvasW}x${state.canvasH})]`,
+        `字体: Noto Sans CJK SC Bold (思源黑体粗)`,
+        `出声底色: ${s.bgColor} 不透明度 ${s.bgAlpha}% (ASS ${assBg})`,
+        `字色: ${s.textColor} | 描边: ${s.outlineColor} (${s.outlineWidth}) | 字号: ${s.fontSize}px | MarginV: ${s.marginV}`,
+        `GRCN 水印: ${w.enabled ? "显示" : "隐藏"} | 宽度 ${wmWpx}px (${w.widthPct.toFixed(1)}%) | 不透明度 ${w.opacity}% | X=${Math.round(w.xPx)} Y=${Math.round(w.yPx)}（不抠图）`
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast("已复制样式参数到剪贴板");
+      } catch {
+        showToast("复制失败，请手动查看修改稿 JSON");
+      }
+    };
+
+    el("exportAssBtn").onclick = () => {
+      const s = state.style;
+      const assBg = hexAlphaToAss(s.bgColor, s.bgAlpha);
+      const assTxt = hexAlphaToAss(s.textColor, 100);
+      const assOut = hexAlphaToAss(s.outlineColor, 100);
+      const lines = [
+        "[Script Info]",
+        `Title: ${state.projectName}`,
+        "ScriptType: v4.00+",
+        "WrapStyle: 0",
+        "ScaledBorderAndShadow: yes",
+        "YCbCr Matrix: TV.709",
+        `PlayResX: ${state.canvasW}`,
+        `PlayResY: ${state.canvasH}`,
+        "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+        `Style: 中文蓝底,Noto Sans CJK SC,${s.fontSize},&HFF000000,&H000000FF,${assBg},&HFF000000,-1,0,0,0,100,100,0,0,3,${s.ybord},0,2,40,40,${s.marginV},1`,
+        `Style: 中文,Noto Sans CJK SC,${s.fontSize},${assTxt},&H000000FF,${assOut},&H00000000,-1,0,0,0,100,100,0,0,1,${s.outlineWidth},0,2,40,40,${s.marginV + 5},1`,
+        `Style: 嵌字,Noto Sans CJK SC,${s.fontSize*.8},${assTxt},&H000000FF,${assOut},&H00000000,-1,0,0,0,100,100,0,0,1,${s.outlineWidth*.8},0,8,40,40,0,1`,
+        "",
+        "[Events]",
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
+      ];
+      for (const c of state.cues) {
+        const st = fmtAss(c.start), en = fmtAss(c.end), txt = (c.zh || "").trim().replace(/\r?\n/g,"\\N");
+        if (!txt) continue;
+        if (c.type === "inscene") {
+          const px = Math.round(ix(c));
+          const py = Math.round(iy(c));
+          const fs = Math.round(state.style.fontSize*.8);
+          lines.push(`Dialogue: 1,${st},${en},嵌字,,0,0,0,,{\\an8\\pos(${px},${py})\\fs${fs}}${txt}`);
+        } else {
+          lines.push(`Dialogue: 1,${st},${en},中文蓝底,,0,0,${s.marginV},,{\\xbord${s.xbord}\\ybord${s.ybord}}${txt}`);
+          lines.push(`Dialogue: 3,${st},${en},中文,,0,0,${s.marginV + 5},,${txt}`);
+        }
+      }
+      downloadFile(`${state.projectName}_校对版.ass`, "\uFEFF" + lines.join("\n") + "\n");
+      showToast("已导出双层 ASS 字幕");
+    };
+
+    el("exportSrtBtn").onclick = () => {
+      if(state.cues.some(c=>!validCue(c)))return showToast("请检查时间轴");
+      const srt = state.cues.slice().sort((a,b)=>a.start-b.start).map((c, i) => `${i + 1}\n${fmtSrt(c.start)} --> ${fmtSrt(c.end)}\n${(c.zh || "").trim()}\n`).join("\n");
+      downloadFile(`${state.projectName}_纯中文.srt`, "\uFEFF" + srt);
+      showToast("已导出纯中文 SRT");
+    };
+
+    let exportState=null, audioCtx=null,audioDest=null,resultURL=null;
+    function pickSupportedMime(audio){if(typeof MediaRecorder==='undefined')return null;const suffix=audio?',mp4a.40.2':'';return ['video/quicktime;codecs=avc1'+suffix,'video/mp4;codecs=avc1'+suffix,'video/mp4;codecs=avc1.42001f'+suffix].find(x=>MediaRecorder.isTypeSupported(x))||null}
+    function drawFrameToCanvas(ctx,W,H,t){ctx.drawImage(videoEl,0,0,W,H);const s=state.style,w=state.wm;if(wmImg.complete&&wmImg.naturalWidth){const ww=W*w.widthPct/100;ctx.drawImage(wmImg,w.xPx,w.yPx,ww,ww*wmImg.naturalHeight/wmImg.naturalWidth)}
+      function paint(txt,fs,x,y,spoken){if(!txt)return;ctx.font=`800 ${fs}px "Noto Sans CJK SC","PingFang SC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=fs*.055;const lines=[];for(const raw of txt.split('\n')){let line='';for(const ch of raw){if(line&&ctx.measureText(line+ch).width>W*.92-(spoken?s.xbord*2:0)){lines.push(line);line=''}line+=ch}lines.push(line)}const lh=fs*1.18,pad=spoken?s.ybord:0,top=spoken?H-s.marginV-lh*lines.length-2*pad:y;if(spoken){const bw=Math.min(W*.94,Math.max(...lines.map(l=>ctx.measureText(l).width))+s.xbord*2);ctx.fillStyle=hexToRgba(s.bgColor,s.bgAlpha);ctx.fillRect((W-bw)/2,top,bw,lh*lines.length+2*pad)}for(let i=0;i<lines.length;i++){const yy=top+pad+lh*(i+.5);ctx.strokeStyle='#000';ctx.strokeText(lines[i],x,yy);ctx.fillStyle='#fff';ctx.fillText(lines[i],x,yy)}}
+      for(const c of liveInscene(t))paint(c.zh,s.fontSize*.8,ix(c),iy(c),false);paint(cueText('spoken',t),s.fontSize,W/2,0,true);
+    }
+    function mediaInfo(bytes){const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),str=(p,n)=>String.fromCharCode(...bytes.subarray(p,p+n));const info={mp4:false,qt:false,avc:false,aac:false};function scan(a,z){for(let p=a;p+8<=z;){let n=d.getUint32(p),k=str(p+4,4),h=8;if(n===1){if(p+16>z)return;n=Number(d.getBigUint64(p+8));h=16}if(n===0)n=z-p;if(n<h||p+n>z)return;if(k==='ftyp'){info.mp4=true;info.qt=str(p+h,4)==='qt  '}if(['moov','trak','mdia','minf','stbl'].includes(k))scan(p+h,p+n);if(k==='stsd'){for(let q=p+h+8;q+8<=p+n;){const m=d.getUint32(q),t=str(q+4,4);if(m<8||q+m>p+n)break;if(t==='avc1'||t==='avc3')info.avc=true;if(t==='mp4a')info.aac=true;q+=m}}p+=n}}scan(0,bytes.length);return info}
+    function finishExport(es){if(es.rafId)cancelAnimationFrame(es.rafId);es.stream?.getVideoTracks().forEach(t=>t.stop());videoEl.removeEventListener('ended',es.ended);videoEl.removeEventListener('error',es.failed);videoEl.pause();el('exportProgressWrap').classList.add('hidden');el('exportVideoBtn').disabled=false;el('loadBoth').disabled=false;exportState=null}
+    el('cancelExportBtn').onclick=()=>{const es=exportState;if(!es)return;es.cancelled=true;videoEl.pause();if(es.rec?.state==='recording')es.rec.stop();else finishExport(es);el('exportStatus').textContent='已取消导出'};
+    el('exportVideoBtn').onclick=async()=>{if(exportState)return;if(!hasVideo)return showToast('请先加载视频');if(!state.cues.length||state.cues.some(c=>!validCue(c)))return showToast('请检查字幕及时间轴');const audio=sourceHasAudio!==false,mime=pickSupportedMime(audio);if(!mime){el('exportStatus').textContent='当前浏览器没有 H.264'+(audio?'/AAC':'')+' 编码能力，可保存修改稿';return}if(!mime.includes('quicktime')&&!confirm('本浏览器不支持 MOV，是否导出 iPhone 兼容的 H.264 MP4？'))return;const es={cancelled:false};exportState=es;el('exportVideoBtn').disabled=true;el('loadBoth').disabled=true;el('resultLink').hidden=true;el('exportStatus').textContent='准备压制';try{stopPlayback();if(audio){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;audioCtx=new AC();const node=audioCtx.createMediaElementSource(videoEl);audioDest=audioCtx.createMediaStreamDestination();node.connect(audioDest);node.connect(audioCtx.destination)}await audioCtx.resume()}if(es.cancelled)return;const canvas=document.createElement('canvas');canvas.width=state.canvasW;canvas.height=state.canvasH;const ctx=canvas.getContext('2d');if(!canvas.captureStream)throw Error('浏览器不支持画布录制');es.stream=canvas.captureStream(30);if(audio)audioDest.stream.getAudioTracks().forEach(t=>es.stream.addTrack(t));const rec=es.rec=new MediaRecorder(es.stream,{mimeType:mime,videoBitsPerSecond:6000000});const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=e=>{es.cancelled=true;el('exportStatus').textContent='编码失败：'+(e.error?.message||'未知错误');finishExport(es)};rec.onstop=async()=>{if(es.cancelled){if(exportState===es)finishExport(es);return}try{const blob=new Blob(chunks,{type:rec.mimeType||mime}),info=mediaInfo(new Uint8Array(await blob.arrayBuffer()));if(!info.mp4||!info.avc||(audio&&!info.aac)||(mime.includes('quicktime')&&!info.qt))throw Error('成品格式检查失败，不下载不兼容文件');if(resultURL)URL.revokeObjectURL(resultURL);resultURL=URL.createObjectURL(blob);const a=el('resultLink');a.href=resultURL;a.download=state.projectName+'_GRCN.'+(info.qt?'mov':'mp4');a.textContent='保存 '+a.download;a.hidden=false;el('exportStatus').textContent='已通过容器及编码检查，请点击保存并检查音画'}catch(e){el('exportStatus').textContent=e.message}finally{if(exportState===es)finishExport(es)}};if(videoEl.currentTime>.001)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('定位超时')),5000);videoEl.addEventListener('seeked',()=>{clearTimeout(timer);resolve()},{once:true});videoEl.currentTime=0});if(es.cancelled)return;drawFrameToCanvas(ctx,canvas.width,canvas.height,0);es.ended=()=>{if(rec.state==='recording')rec.stop()};es.failed=()=>{es.cancelled=true;el('exportStatus').textContent='视频解码失败，已停止压制';if(rec.state==='recording')rec.stop();else finishExport(es)};videoEl.addEventListener('ended',es.ended);videoEl.addEventListener('error',es.failed);el('exportProgressWrap').classList.remove('hidden');rec.start();await videoEl.play();function loop(){if(es.cancelled||rec.state!=='recording')return;drawFrameToCanvas(ctx,canvas.width,canvas.height,videoEl.currentTime);const pct=Math.round(videoEl.currentTime/state.duration*100);el('exportProgressBar').style.width=pct+'%';el('exportProgressText').textContent='正在压制 '+pct+'%';es.rafId=requestAnimationFrame(loop)}loop()}catch(e){es.cancelled=true;if(es.rec?.state==='recording')es.rec.stop();if(exportState===es)finishExport(es);el('exportStatus').textContent='导出失败：'+e.message}};
+
+    // Keyboard shortcuts
+    window.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (e.code === "Space") { e.preventDefault(); el("playBtn").click(); }
+      if (e.key === "ArrowLeft") { stopPlayback(); setTime(currentTime - 0.1); }
+      if (e.key === "ArrowRight") { stopPlayback(); setTime(currentTime + 0.1); }
+    });
+    window.addEventListener("resize", syncStageOverlay);
+
+    // Boot
+    syncInputsFromState();
+    selectCue(0, false);
+    setTime(0);
+    el("loadStatus").textContent="编辑器已启动 · 请选择两个文件后点击加载";
+  </script>
+</body>
+</html>

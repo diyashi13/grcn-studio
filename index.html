@@ -1472,21 +1472,21 @@ async function makePhoneMP4(source){
       joinedPlaying=false;joinedGeneration++;cancelAnimationFrame(joinedRAF);joinedVideo.pause();const t=clipSourceAt(joinedVideo.currentTime).time;joinedVideo.style.display='none';videoEl.currentTime=t;currentTime=t;syncStageOverlay();
     }
     function clearJoinedPreview(){stopJoinedPreview();if(joinedVideo){joinedVideo.remove();joinedVideo=null}if(joinedURL){URL.revokeObjectURL(joinedURL);joinedURL=null}}
+    // Interactive playback uses the source decoder; encoding is reserved for export.
     async function playJoinedPreview(){
       if(!clipReady()||!clipList.length)return;
-      if(joinedPending){stopJoinedPreview();return}joinedPending=true;
-      const f=clipFinalTime(currentTime),total=clipTotal(clipList),g=++joinedGeneration;
+      el('clipPreviewMode').checked=true;
+      const t=videoEl.currentTime;
+      const next=clipList.find(c=>c.end>t+.012);
+      if(!next||videoEl.ended)clipSeek(clipList[0].start);
+      else if(t<next.start)clipSeek(next.start);
       try{
-        if(!joinedURL){
-          if(loadedFile.size>100*1024*1024||clipLength>180)throw Error('连续预览限100MB及3分钟素材');
-          el('playBtn').textContent='准备预览…';el('clipStatus').textContent='正在本机准备连续预览，完成后切点无需跳转解码。';
-          const buffer=await new Promise((resolve,reject)=>{joinedReject=reject;const w=joinedWorker=new Worker('grcn-clip-worker.js?v=482');joinedTimer=setTimeout(()=>reject(Error('预览准备超时')),120000);w.onerror=e=>reject(Error(e.message||'预览引擎失败'));w.onmessage=({data:m})=>{if(g!==joinedGeneration)return;if(m.type==='status')el('clipStatus').textContent=m.message;if(m.type==='progress')el('playBtn').textContent='准备 '+Math.min(99,Math.round(m.seconds/total*100))+'%';if(m.type==='done')resolve(m.buffer);if(m.type==='error')reject(Error(m.message))};w.postMessage({file:loadedFile,clips:clipCopy(clipList)})});clearTimeout(joinedTimer);joinedReject=null;
-          if(g!==joinedGeneration)return;joinedWorker.terminate();joinedWorker=null;joinedURL=URL.createObjectURL(new Blob([buffer],{type:'video/mp4'}));
-        }
-        if(!joinedVideo){joinedVideo=document.createElement('video');joinedVideo.playsInline=true;joinedVideo.preload='auto';joinedVideo.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:none';videoEl.after(joinedVideo);joinedVideo.src=joinedURL;await new Promise((ok,bad)=>{if(joinedVideo.readyState>=2)return ok();joinedVideo.addEventListener('loadeddata',ok,{once:true});joinedVideo.addEventListener('error',bad,{once:true})})}
-        if(g!==joinedGeneration)return;joinedPending=false;videoEl.pause();joinedVideo.currentTime=f>=total-.03?0:f;joinedVideo.style.display='block';joinedPlaying=true;await joinedVideo.play();if(g!==joinedGeneration||!joinedPlaying)return;el('playBtn').textContent='暂停';el('clipStatus').textContent='连续成片预览';
-        const frame=()=>{if(!joinedPlaying)return;const t=joinedVideo.currentTime;currentTime=clipSourceAt(t).time;syncStageOverlay();clipScrollTarget=t*clipPx;clipScrollTargetAt=performance.now();clipScroll.scrollLeft=clipScrollTarget;el('clipDuration').textContent='成片 '+t.toFixed(2)+' / '+total.toFixed(2)+'s';if(joinedVideo.ended){stopPlayback();return}joinedRAF=requestAnimationFrame(frame)};frame();
-      }catch(e){if(g!==joinedGeneration)return;clearJoinedPreview();el('playBtn').textContent='播放';el('clipStatus').textContent='连续预览失败：'+(e.message||'浏览器解码失败')+'，请重试。'}
+        await videoEl.play();
+        el('clipStatus').textContent='成片实时预览';
+      }catch(e){
+        el('playBtn').textContent='播放';
+        el('clipStatus').textContent='播放失败：'+e.message;
+      }
     }
     function clipPlayback(){
       if(!clipReady()||!el('clipPreviewMode').checked||videoEl.paused||videoEl.seeking||clipDrag)return;

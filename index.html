@@ -134,14 +134,14 @@
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.9 AI 字幕</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V5.0 AI 字幕测试版</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
       <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择字幕 <input id="subFile" type="file"></label><p style="font-size:11px;color:#607186;margin:0">仅支持 SRT / TXT / JSON / ASS / SSA / VTT</p><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕（字幕可选）</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><button id="openAI" type="button" style="background:#e6f7fc;border-color:#00a3c9;color:#006d89;font-weight:700">AI 翻译并生成字幕</button>
 <div id="aiPanel" hidden style="display:grid;gap:9px;padding:12px;border:1px solid #b6dce6;border-radius:10px;background:#f6fcfe">
 <p style="font-size:12px;color:#526779">先加载视频。没有字幕可听写并翻译；有英文字幕可保留原时间轴翻译。生成后仍可逐句校对。</p>
 <label>处理方式 <select id="aiMode"><option value="video">视频听写 + 翻译 + 嵌字</option><option value="existing">翻译已导入字幕（保留时间轴）</option></select></label>
-<details><summary style="font-size:13px;color:#007a99">在线自动生成 · 个人 Gemini API（可使用免费额度）</summary>
+<button id="aiLocal" type="button" style="background:#007a99;color:white;font-weight:700">无需 API Key · 本机 AI 听写翻译</button><p style="font-size:11px;color:#526779">英语视频，3 分钟以内。首次联网下载约 150 MB 以上的模型文件，在设备上处理，不上传视频。只自动生成出声字幕，画面嵌字需手工校对添加。<a href="https://huggingface.co/Xenova/whisper-tiny.en" target="_blank" rel="noopener">Whisper</a> / <a href="https://huggingface.co/Helsinki-NLP/opus-mt-en-zh" target="_blank" rel="noopener">OPUS-MT</a> / <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener">Transformers.js</a></p><progress id="localAIProgress" max="100" value="0" hidden style="width:100%"></progress><button id="localAICancel" type="button" hidden>取消本机 AI</button><details><summary style="font-size:13px;color:#007a99">在线自动生成 · 个人 Gemini API（可使用免费额度）</summary>
 <div style="display:grid;gap:8px;margin-top:8px"><input id="aiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="个人 API Key（仅本次使用）" style="width:100%">
 <p style="font-size:12px;color:#526779">仅用于个人试用。密钥不保存、不写入 GitHub；浏览器直连不适合团队共享密钥。请使用未开通计费且限制 Gemini API 的独立密钥。免费额度和地区限制由 Google 决定。</p>
 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">获取个人 API Key</a>
@@ -837,7 +837,7 @@
       state.cues=cues.sort((a,b)=>a.start-b.start);selectCue(0,false);return {count:cues.length,note}
     }
     el('loadBoth').onclick=async()=>{
-      if(exportState)return;const f=el('videoFile').files[0],sub=pendingSubtitle;if(!f&&!sub)return showToast('请选择视频或字幕');el('loadBoth').disabled=true;let method='已载入',videoError='',subError='',parsed=null;
+      if(exportState||aiBusy)return;const f=el('videoFile').files[0],sub=pendingSubtitle;if(!f&&!sub)return showToast('请选择视频或字幕');el('loadBoth').disabled=true;let method='已载入',videoError='',subError='',parsed=null;
       try{
         if(f&&(f!==loadedFile||!hasVideo)){try{method=await loadLocalVideo(f);loadedFile=f}catch(e){videoError=e.message}}
         if(sub&&sub!==loadedSub){try{el('subStatus').textContent='正在读取 '+sub.name;parsed=await loadSub(sub);loadedSub=sub;showZh=true;el('toggleZhBtn').textContent='隐藏中文';el('subStatus').textContent='已导入 '+sub.name+' · '+parsed.count+' 句 · '+parsed.note;
@@ -1087,7 +1087,7 @@ async function makePhoneMP4(source){
     }
     el('cancelExportBtn').onclick=()=>{if(exportState)terminate(exportState,'已取消导出')};
     el('exportVideoBtn').onclick=async()=>{
-      if(exportState)return;if(!hasVideo)return showToast('请先加载视频');if(!state.cues.length||state.cues.some(c=>!validCue(c)))return showToast('请检查字幕及时间轴');
+      if(exportState||aiBusy)return;if(!hasVideo)return showToast('请先加载视频');if(!state.cues.length||state.cues.some(c=>!validCue(c)))return showToast('请检查字幕及时间轴');
       const mime=pickSupportedMime(false);if(!mime){el('exportStatus').textContent='当前浏览器没有 H.264 画面编码能力，可保存修改稿';return}
       const fps=sourceStats?.fps>0&&sourceStats.fps<=240?sourceStats.fps:30;
       const hd=el('exportQuality').value==='hd',scale=hd?Math.max(1,1080/Math.min(state.canvasW,state.canvasH)):1;
@@ -1220,6 +1220,71 @@ async function makePhoneMP4(source){
         const result=aiNormalize(aiParseResponse(data),mode,old,W,H,duration);if(controller.signal.aborted)throw Error('已取消');
         applyAI(result.cues);status.textContent='已生成 '+result.cues.length+' 句，请校对时间轴和翻译'+(result.warnings.length?'。AI 提示：'+result.warnings.join('；'):'。可保存 JSON / ASS / SRT 或继续压制。');
       }catch(e){status.textContent=controller.signal.aborted?'AI 请求已取消或超时，原字幕保留':'AI 生成失败：'+e.message+'；原字幕保留。'}finally{clearTimeout(timer);controls.forEach(([x,was])=>x.disabled=was);el('aiCancel').hidden=true;el('aiConsent').checked=false;aiBusy=null}
+    };
+
+
+    function localAudioMP4(plan){
+      const T=plan.T,t=plan.t,{U,atom,str,wrap,payload}=T;
+      const ft=atom('ftyp',str('M4A '),U(0),str('isom'),str('mp42'));
+      let offset=ft.length+8;const offsets=new Uint8Array(plan.chunks.length*4),d=new DataView(offsets.buffer),parts=[];
+      for(let j=0;j<plan.chunks.length;j++){const c=plan.chunks[j];if(offset+c.len>0xffffffff)throw Error('音频文件过大');d.setUint32(j*4,offset);offset+=c.len;parts.push(plan.source.slice(c.offset,c.offset+c.len))}
+      const st=wrap(t.st,new Map([[plan.co.k,atom('stco',U(0,plan.chunks.length),offsets)]])),mi=wrap(t.mi,new Map([['stbl',st]])),md=wrap(t.md,new Map([['minf',mi]]));
+      const tk=payload(t.tk),td=new DataView(tk.buffer),ver=tk[0]===1;td.setUint32(0,td.getUint32(0)|3);td.setUint16(ver?48:36,256);
+      const tr=wrap(t.tr,new Map([['tkhd',atom('tkhd',tk)],['mdia',md],['tref',null]]));
+      const mv=payload(T.mvhd),vd=new DataView(mv.buffer),v=mv[0]===1,p=v?24:16;
+      if(v){vd.setUint32(p,Math.floor(t.duration/4294967296));vd.setUint32(p+4,t.duration>>>0)}else vd.setUint32(p,t.duration);
+      vd.setUint32(mv.length-4,t.id+1);vd.setUint16(v?36:24,256);
+      return new Blob([ft,U(plan.total+8),str('mdat'),...parts,atom('moov',atom('mvhd',mv),tr)],{type:'audio/mp4'})
+    }
+    async function localPCM(file){
+      let audio=file;
+      if(/\.(mp4|mov|m4v)$/i.test(file.name)||/video\/(mp4|quicktime)/i.test(file.type)){
+        try{const plan=await prepareOriginalAAC(file);if(!plan)throw Error('原视频没有音轨');audio=localAudioMP4(plan)}
+        catch(e){if(sourceHasAudio===false)throw Error('源视频没有音轨，无法听写');if(file.size>100*1024*1024)throw e;audio=file}
+      }
+      if(audio.size>100*1024*1024)throw Error('待解码文件超过 100 MB，请先裁剪短片');
+      const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)throw Error('当前浏览器不支持本地音频解码');
+      const ac=new AC(1,1,16000),bytes=await audio.arrayBuffer();
+      let decoded;try{decoded=await new Promise((resolve,reject)=>{const p=ac.decodeAudioData(bytes,resolve,reject);if(p?.then)p.then(resolve,reject)})}catch(e){throw Error('音频解码失败，请尝试 AAC 音轨的 MP4/MOV 视频：'+(e?.message||e))}
+      if(!decoded.length)throw Error('没有有效音频');
+      const rate=decoded.sampleRate,channels=Array.from({length:decoded.numberOfChannels},(_,i)=>decoded.getChannelData(i)),n=Math.floor(decoded.length*16000/rate),out=new Float32Array(n);let peak=0;
+      for(let j=0;j<n;j++){const at=j*rate/16000,a=Math.floor(at),b=Math.min(a+1,decoded.length-1),f=at-a;let x=0;for(const ch of channels)x+=ch[a]*(1-f)+ch[b]*f;out[j]=x/channels.length;peak=Math.max(peak,Math.abs(out[j]))}
+      if(peak<.0001)throw Error('音轨接近静音，无法可靠听写');return out
+    }
+    let localAIJob=null;
+    function localAIFinish(job,message,success=false){
+      if(localAIJob!==job)return;
+      clearTimeout(job.timer);job.worker?.terminate();job.controls?.forEach(([node,disabled])=>node.disabled=disabled);
+      localAIJob=null;aiBusy=null;el('localAICancel').hidden=true;el('aiStatus').textContent=message;
+      if(success)el('localAIProgress').value=100;
+    }
+    el('localAICancel').onclick=()=>{if(localAIJob)localAIFinish(localAIJob,'已取消，原字幕未更改')};
+    el('aiLocal').onclick=async()=>{
+      if(aiBusy||exportState||el('loadBoth').disabled)return;
+      const btn=el('aiLocal');btn.disabled=true;
+      try{
+        const f=el('videoFile').files[0];if(f&&(!hasVideo||f!==loadedFile||pendingSubtitle&&pendingSubtitle!==loadedSub))await el('loadBoth').onclick();
+        aiReady('video');if(state.duration>180)throw Error('本机 AI 测试版限 3 分钟以内短片，请裁剪后使用');
+        if(sourceHasAudio===false)throw Error('原视频没有音轨，请手工添加嵌字或选择在线画面分析');
+        if(state.cues.length&&!confirm('重新听写将替换当前字幕。建议先保存 JSON 修改稿。是否继续？'))return;
+        stopPlayback();
+        const job={worker:null,controls:Array.from(document.querySelectorAll('button,input,textarea,select')).filter(n=>n.id!=='localAICancel').map(n=>[n,n===btn?false:n.disabled])};
+        localAIJob=job;aiBusy={abort:()=>localAIFinish(job,'已取消，原字幕未更改')};
+        job.controls.forEach(([n])=>n.disabled=true);el('localAICancel').hidden=false;el('localAICancel').disabled=false;el('localAIProgress').hidden=false;el('localAIProgress').value=2;el('aiStatus').textContent='正在提取原声音频';
+        job.timer=setTimeout(()=>localAIFinish(job,'AI 长时间无响应，请在 Safari 或电脑重试；原字幕未更改'),15*60*1000);
+        const pcm=await localPCM(loadedFile);if(localAIJob!==job)return;
+        el('localAIProgress').value=5;el('aiStatus').textContent='音频已准备，正在启动模型';
+        const worker=job.worker=new Worker(new URL('grcn-ai-worker.js?v=50',location.href),{type:'module'});
+        worker.onerror=e=>localAIFinish(job,'AI 引擎启动失败：'+(e.message||'请使用 Safari 或电脑，检查网络连接'));
+        worker.onmessage=e=>{
+          if(localAIJob!==job)return;const m=e.data||{};
+          if(m.type==='progress'){el('aiStatus').textContent=m.message;el('localAIProgress').value=Math.max(Number(el('localAIProgress').value)||0,Math.min(99,Number(m.progress)||0))}
+          else if(m.type==='error')localAIFinish(job,'AI 生成失败：'+m.message+'；原字幕未更改');
+          else if(m.type==='done'){try{const result=aiNormalize({cues:m.cues},'video',[],state.canvasW,state.canvasH,state.duration);applyAI(result.cues);pendingSubtitle=null;loadedSub=null;el('subFile').value='';localAIFinish(job,'已生成 '+result.cues.length+' 句。请校对人名、F1 术语与时间轴，再压制。',true)}catch(e){localAIFinish(job,'AI 字幕读取失败：'+e.message)}}
+        };
+        worker.postMessage({pcm:pcm.buffer,duration:state.duration},[pcm.buffer]);
+      }catch(e){if(localAIJob)localAIFinish(localAIJob,'AI 生成失败：'+e.message+'；原字幕未更改');else el('aiStatus').textContent=e.message}
+      finally{if(!localAIJob)btn.disabled=false}
     };
 
     // Keyboard shortcuts

@@ -134,10 +134,27 @@
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.8 字幕导入</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.8.1 视频下载入口</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
       <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择字幕 <input id="subFile" type="file"></label><p style="font-size:11px;color:#607186;margin:0">仅支持 SRT / TXT / JSON / ASS / SSA / VTT</p><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
+    <details id="socialDownloadPanel" style="width:100%;border:1px solid #b8dce8;border-radius:10px;background:#f1faff;padding:12px;box-sizing:border-box"><summary style="font-weight:700;color:#007a99;cursor:pointer">社交媒体视频下载</summary>
+      <div style="display:grid;gap:8px;margin-top:10px">
+        <p style="font-size:12px;color:#526779">支持尝试 X／Twitter、Instagram、YouTube、TikTok、抖音、B站、微博、小红书、Facebook、Threads 等公开单条视频。只下载有权保存的素材；实际支持随平台变化。</p>
+        <label for="socialVideoURL">粘贴视频分享链接或直接 MP4 链接</label><input id="socialVideoURL" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://x.com/…/status/…" style="width:100%;box-sizing:border-box"/>
+        <label for="socialHelperURL" style="font-size:12px">本机下载助手地址（社交媒体分享链接需要）</label><input id="socialHelperURL" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://192.168.x.x:8765/?key=…" style="width:100%;box-sizing:border-box"/>
+        <button id="socialDownloadBtn" type="button" style="background:#007a99;color:white;font-weight:700">解析并下载视频</button>
+        <button id="socialDirectBtn" type="button">下载直接视频链接（不需要助手）</button>
+        <p id="socialDownloadStatus" role="status" style="font-size:12px;color:#526779;overflow-wrap:anywhere">分享链接需要电脑运行下载助手；手机连接同一 Wi-Fi 即可使用。网页不会把链接提交给第三方解析网站。</p>
+        <details><summary style="font-size:13px;color:#007a99">首次设置下载助手（Mac／Windows）</summary>
+          <p><a href="grcn-video-downloader.py" download="grcn-video-downloader.py">下载本机视频助手 .py</a> · <a href="https://github.com/yt-dlp/yt-dlp" rel="noopener noreferrer" target="_blank">yt-dlp</a> · <a href="https://ffmpeg.org/download.html" rel="noopener noreferrer" target="_blank">FFmpeg</a></p>
+          <p style="font-size:12px">安装 Python 3.10+ 和 FFmpeg（含 ffprobe）。在终端进入助手所在文件夹，Mac/Linux 运行：</p>
+          <pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">python3 -m pip install -U "yt-dlp[default]"
+python3 grcn-video-downloader.py --lan</pre>
+          <p style="font-size:12px">Windows 将 python3 换成 py。只在电脑使用可去掉 --lan。复制终端显示的完整本机或局域网地址（含 key）到上方。手机与电脑需处于同一可信 Wi-Fi，电脑保持运行。不要公网转发端口或共享密钥。下载后从「文件」选择 MP4 导入字幕工具。</p>
+        </details>
+      </div>
+    </details>
     </header>
 
     <!-- Main Responsive Grid: Single column mobile (like reference screenshot), 2-col desktop -->
@@ -1138,6 +1155,55 @@ async function makePhoneMP4(source){
 
     el('shareResult').onclick=async()=>{if(!resultFile)return;try{await navigator.share({files:[resultFile]})}catch(e){if(e.name!=='AbortError')el('exportStatus').textContent='系统分享失败，请使用下载链接：'+e.message}};
     el('resultPreview').addEventListener('error',()=>{el('exportStatus').textContent='成品浏览器预览失败：'+(el('resultPreview').error?.message||el('resultPreview').error?.code||'未知错误')});
+    // Independent downloader entry point. No AI or changes to the V4.8 editing pipeline.
+    function socialSource(){
+      const value=el('socialVideoURL').value.trim();
+      let u;try{u=new URL(value)}catch{throw Error('请输入完整 HTTPS 视频链接')}
+      if(u.protocol!=='https:'||u.username||u.password||value.length>4096)throw Error('仅接受 HTTPS 链接，不要填写账号凭据');
+      return u;
+    }
+    function socialHelper(){
+      let u;try{u=new URL(el('socialHelperURL').value.trim())}catch{throw Error('请先复制电脑终端显示的完整下载助手地址（含 key）')}
+      const h=u.hostname;
+      const v=h.split('.').map(Number),ipv4=/^\d{1,3}(?:\.\d{1,3}){3}$/.test(h)&&v.every(n=>n>=0&&n<=255);
+      const local=h==='localhost'||h==='127.0.0.1'||(ipv4&&(v[0]===10||v[0]===192&&v[1]===168||v[0]===172&&v[1]>=16&&v[1]<=31));
+      if(u.protocol!=='http:'||!local||u.username||u.password||!u.searchParams.get('key')||u.pathname!=='/')throw Error('助手地址应为终端显示的本机或私有局域网 HTTP 地址，并包含访问密钥');
+      u.hash='';return u;
+    }
+    el('socialDownloadBtn').onclick=()=>{
+      const status=el('socialDownloadStatus');
+      try{
+        const source=socialSource(),helper=socialHelper();
+        helper.searchParams.set('url',source.href);
+        const a=document.createElement('a');a.href=helper.href;a.target='_blank';a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();
+        status.textContent='已打开本机助手页面。点击「解析并下载 MP4」，完成后保存文件，再导入字幕工具。';
+      }catch(e){status.textContent=e.message}
+    };
+    el('socialDirectBtn').onclick=async()=>{
+      const status=el('socialDownloadStatus'),btn=el('socialDirectBtn');
+      if(btn.disabled)return;
+      let u;
+      try{u=socialSource();if(!/\.(mp4|mov|webm|m4v)$/i.test(u.pathname))throw Error('此按钮只支持直接视频文件链接；社交媒体分享链接请使用下载助手')}
+      catch(e){status.textContent=e.message;return}
+      btn.disabled=true;const max=150*1024*1024;const ac=new AbortController();const timer=setTimeout(()=>ac.abort(),120000);
+      try{
+        status.textContent='正在下载视频文件…';
+        const r=await fetch(u.href,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:ac.signal});
+        if(!r.ok)throw Error('服务器返回 '+r.status);
+        if(!/^(video\/|application\/octet-stream)/i.test(r.headers.get('content-type')||''))throw Error('链接未返回视频文件');
+        if(Number(r.headers.get('content-length'))>max)throw Error('文件超过网页150MB下载限制');
+        if(!r.body)throw Error('浏览器不支持流式下载');
+        const reader=r.body.getReader(),chunks=[];let size=0;
+        while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();throw Error('文件超过网页150MB下载限制')}chunks.push(value)}
+        if(!size)throw Error('文件为空');
+        const blob=new Blob(chunks,{type:r.headers.get('content-type')||'video/mp4'}),url=URL.createObjectURL(blob);
+        const a=document.createElement('a');a.href=url;a.download='GRCN_source'+u.pathname.match(/\.(mp4|mov|webm|m4v)$/i)[0].toLowerCase();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+        status.textContent='已准备下载 '+(size/1048576).toFixed(1)+'MB。请在浏览器下载列表或「文件」中查看，然后导入字幕工具。';
+      }catch(e){
+        status.textContent='直接下载失败：'+e.message+'。链接可能禁止跨域读取（CORS）；可在新标签页打开原始直链，或使用平台允许的保存方式。';
+        const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=' 打开原始视频链接';status.append(a);
+      }finally{clearTimeout(timer);btn.disabled=false}
+    };
     // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {
       if (exportState || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;

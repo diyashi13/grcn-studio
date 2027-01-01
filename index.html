@@ -134,7 +134,7 @@
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.3 原声修复</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.4 iPhone MP4</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
       <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择 SRT / JSON <input id="subFile" type="file"></label><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
@@ -327,13 +327,13 @@
         <!-- Action Bar -->
         <section class="space-y-2.5">
           <div class="flex flex-wrap items-center gap-2">
-            <label style="display:block;font-size:13px;margin:8px 0">导出清晰度 <select id="exportQuality" style="max-width:100%"><option value="hd" selected>高清字幕（短边至少 1080 px）</option><option value="source">原视频尺寸 / 尽量原码率</option></select></label><p style="font-size:12px;color:var(--muted-foreground);margin:6px 0">固定输出 MOV（H.264 / AAC），直接保留原视频 AAC 音轨，不通过浏览器重新录制声音。高清模式会以更高分辨率重新绘制字幕。</p><button id="exportVideoBtn" class="px-4 py-2 rounded-xl bg-[#007a99] hover:bg-[#006680] text-white text-xs sm:text-sm font-semibold shadow-sm transition">导出 MOV</button>
+            <label style="display:block;font-size:13px;margin:8px 0">导出清晰度 <select id="exportQuality" style="max-width:100%"><option value="hd" selected>高清字幕（短边至少 1080 px）</option><option value="source">原视频尺寸 / 尽量原码率</option></select></label><p style="font-size:12px;color:var(--muted-foreground);margin:6px 0">固定输出标准 MP4（H.264 / 原始 AAC），不通过浏览器重新录制声音。高清模式会以更高分辨率重新绘制字幕。</p><button id="exportVideoBtn" class="px-4 py-2 rounded-xl bg-[#007a99] hover:bg-[#006680] text-white text-xs sm:text-sm font-semibold shadow-sm transition">导出 iPhone 兼容 MP4</button>
             <button id="saveJsonBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-semibold transition">保存修改稿</button>
             <button hidden id="copyStyleBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-medium transition">复制样式</button>
             <button id="exportAssBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-medium transition">导出 ASS</button>
             <button id="exportSrtBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-medium transition">导出 SRT</button>
           </div>
-          <a id="resultLink" hidden>保存视频</a><p id="exportStatus" aria-live="polite" class="text-xs"></p><div id="exportProgressWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--border)] p-3 space-y-2 text-xs">
+          <a id="resultLink" hidden>保存视频</a><video id="resultPreview" hidden controls playsinline webkit-playsinline preload="metadata" style="width:100%;max-height:55vh;background:#000;margin-top:10px"></video><button id="shareResult" hidden style="margin-top:8px">分享 / 保存到相册</button><p id="resultAudioHint" hidden style="font-size:12px;margin-top:6px">先在这里点播放试听成品，确认手机媒体音量已打开，再保存到相册。</p><p id="exportStatus" aria-live="polite" class="text-xs"></p><div id="exportProgressWrap" class="hidden rounded-xl bg-[var(--card)] border border-[var(--border)] p-3 space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
               <span id="exportProgressText" class="font-medium text-[var(--foreground)]">正在渲染视频 0%...</span>
               <button id="cancelExportBtn" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:text-red-500 text-xs font-medium">取消</button>
@@ -343,7 +343,7 @@
             </div>
             <p class="text-[var(--muted-foreground)]">实时录制导出中，请保持当前页面打开（约与视频原时长一致）。</p>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]">固定 MOV；支持普通 MP4/MOV 的原始 AAC 音轨及无音轨视频。SRT 不保存蓝底类型，需保留类型请保存修改稿 JSON。</p>
+          <p class="text-xs text-[var(--muted-foreground)]">标准 MP4；支持普通 MP4/MOV 的原始 AAC 音轨及无音轨视频。SRT 不保存蓝底类型，需保留类型请保存修改稿 JSON。</p>
         </section>
 
         <!-- Collapsible All Cues Quick Overview -->
@@ -842,7 +842,7 @@
       showToast("已导出纯中文 SRT");
     };
 
-    let exportState=null,resultURL=null;
+    let exportState=null,resultURL=null,resultFile=null;
     function pickSupportedMime(audio){if(typeof MediaRecorder==='undefined')return null;const suffix=audio?',mp4a.40.2':'';return ['video/quicktime;codecs=avc1'+suffix,'video/mp4;codecs=avc1'+suffix,'video/mp4;codecs=avc1.42001f'+suffix].find(x=>MediaRecorder.isTypeSupported(x))||null}
     function drawFrameToCanvas(ctx,W,H,t){ctx.drawImage(videoEl,0,0,W,H);const s=state.style,w=state.wm;if(wmImg.complete&&wmImg.naturalWidth){const ww=W*w.widthPct/100;ctx.drawImage(wmImg,w.xPx,w.yPx,ww,ww*wmImg.naturalHeight/wmImg.naturalWidth)}
       function paint(txt,fs,x,y,spoken){if(!txt)return;ctx.font=`800 ${fs}px "Noto Sans CJK SC","PingFang SC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.miterLimit=2;ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;ctx.lineWidth=2*s.outlineWidth*fs/s.fontSize;const lines=[];for(const raw of txt.split('\n')){let line='';for(const ch of raw){if(line&&ctx.measureText(line+ch).width>W*.92-(spoken?s.xbord*2:0)){lines.push(line);line=''}line+=ch}lines.push(line)}const lh=fs*1.18,pad=spoken?s.ybord:0,top=spoken?H-s.marginV-lh*lines.length-2*pad:y;if(spoken){const bw=Math.min(W*.94,Math.max(...lines.map(l=>ctx.measureText(l).width))+s.xbord*2);ctx.fillStyle=hexToRgba(s.bgColor,s.bgAlpha);ctx.fillRect((W-bw)/2,top,bw,lh*lines.length+2*pad)}for(let i=0;i<lines.length;i++){const yy=top+pad+lh*(i+.5);ctx.strokeStyle='#000';ctx.strokeText(lines[i],x,yy);ctx.fillStyle='#fff';ctx.fillText(lines[i],x,yy)}}
@@ -939,6 +939,31 @@ async function mergeOriginalAAC(video,plan){
  return new Blob([video.slice(0,m.p),cat(U(8+plan.total),A.str('mdat')),...spans.map(([a,z])=>plan.source.slice(a,z)),movie],{type:'video/quicktime'});
 }
 
+// Convert a complete non-fragmented H.264/AAC movie to standard fast-start MP4.
+// Keep sample payloads unchanged and rebuild every absolute chunk offset.
+async function makePhoneMP4(source){
+ const L=await audioCopyLayout(source),m=L.find(x=>x.k==='moov'),mdats=L.filter(x=>x.k==='mdat');
+ if(!m||!mdats.length||L.some(x=>x.k==='moof'))throw Error('MP4 封装需要完整的非分段视频');
+ const T=audioCopyTools(new Uint8Array(await source.slice(m.p,m.z).arrayBuffer())),{U,atom,str,raw,payload,wrap,get,u,wide}=T;
+ const ft=atom('ftyp',str('isom'),U(512),str('isom'),str('iso2'),str('avc1'),str('mp41'));
+ function rebuild(base){
+  let at=base;const ranges=mdats.map(x=>{const v={a:x.a,z:x.z,delta:at-x.p};at+=x.z-x.p;return v});
+  const replacements=new Map();for(const t of T.tracks){
+   const co=get(t.st,'stco')||get(t.st,'co64');if(!co)throw Error('MP4 缺少样本偏移');const n=u(co.a+4),w=co.k==='co64'?8:4;
+   if(co.a+8+n*w>co.z)throw Error('MP4 样本偏移不完整');const out=new Uint8Array(n*8),d=new DataView(out.buffer);
+   for(let j=0;j<n;j++){let p=co.a+8+j*w,old=w===8?wide(p):u(p),r=ranges.find(x=>old>=x.a&&old<x.z);if(!r)throw Error('MP4 样本偏移越界');let v=old+r.delta;if(!Number.isSafeInteger(v)||v<0)throw Error('MP4 文件过大');d.setUint32(j*8,Math.floor(v/4294967296));d.setUint32(j*8+4,v>>>0)}
+   const st=wrap(t.st,new Map([[co.k,atom('co64',U(0,n),out)]])),mi=wrap(t.mi,new Map([['stbl',st]])),md=wrap(t.md,new Map([['minf',mi]]));
+   const tk=payload(t.tk),td=new DataView(tk.buffer),v=tk[0]===1;td.setUint32(0,td.getUint32(0)|3);
+   if(t.kind==='soun'){td.setUint16(v?46:34,0);td.setUint16(v?48:36,256)} // alternate group 0, full track volume
+   replacements.set(t.tr.p,wrap(t.tr,new Map([['tkhd',atom('tkhd',tk)],['mdia',md]])));
+  }
+  const mv=payload(T.mvhd),dv=new DataView(mv.buffer);dv.setUint16(mv[0]===1?36:24,256); // movie volume 1.0
+  return atom('moov',...T.kids(T.root).filter(x=>!['mvex','udta'].includes(x.k)).map(x=>x.k==='mvhd'?atom('mvhd',mv):replacements.get(x.p)||raw(x)));
+ }
+ const dummy=rebuild(0),movie=rebuild(ft.length+dummy.length);if(movie.length!==dummy.length)throw Error('MP4 索引大小变化');
+ return new Blob([ft,movie,...mdats.map(x=>source.slice(x.p,x.z))],{type:'video/mp4'});
+}
+
     function lockExportControls(es){
       const keep=new Set(['cancelExportBtn']);es.controls=Array.from(document.querySelectorAll('button,input,textarea,select')).filter(x=>!keep.has(x.id)).map(x=>[x,x.disabled]);es.controls.forEach(([x])=>x.disabled=true)
     }
@@ -966,7 +991,7 @@ async function mergeOriginalAAC(video,plan){
       const videoBps=hd?Math.max(nativeBps,Math.round(outW*outH*fps*.18)):nativeBps;
       const opts={mimeType:mime,videoBitsPerSecond:videoBps};
       const target=outW+'×'+outH+' · '+(sourceStats?.fps?'源平均 ':'估算 ')+Number(fps.toFixed(3))+' FPS / '+(videoBps/1000000).toFixed(2)+' Mbps'+(hd?'（高清目标码率）':sourceStats?.videoBps?'（源视频轨码率）':'（估算码率）');
-      const es={cancelled:false,finishing:false,wasMuted:videoEl.muted};exportState=es;lockExportControls(es);el('resultLink').hidden=true;el('exportProgressWrap').classList.remove('hidden');el('exportProgressBar').style.width='0%';el('exportProgressText').textContent='准备压制';el('exportStatus').textContent='目标：'+target;es.prepareTimer=setTimeout(()=>terminate(es,'初始化超时，请重试或保存修改稿'),20000);
+      const es={cancelled:false,finishing:false,wasMuted:videoEl.muted};exportState=es;lockExportControls(es);el('resultLink').hidden=true;el('resultPreview').pause();el('resultPreview').removeAttribute('src');el('resultPreview').load();el('resultPreview').hidden=true;el('shareResult').hidden=true;el('resultAudioHint').hidden=true;resultFile=null;el('exportProgressWrap').classList.remove('hidden');el('exportProgressBar').style.width='0%';el('exportProgressText').textContent='准备压制';el('exportStatus').textContent='目标：'+target;es.prepareTimer=setTimeout(()=>terminate(es,'初始化超时，请重试或保存修改稿'),20000);
       try{
         stopPlayback();videoEl.playbackRate=1;
         el('exportStatus').textContent='正在读取原始音频轨道';
@@ -989,22 +1014,23 @@ async function mergeOriginalAAC(video,plan){
         rec.onerror=e=>terminate(es,'编码失败：'+(e.error?.message||'未知错误'));
         rec.onstop=async()=>{
           if(exportState!==es||es.cancelled)return;clearTimeout(es.stopTimer);stopExportTimers(es);
-          es.stopTimer=setTimeout(()=>terminate(es,'MOV 封装或检查超时，未提供未经检查的文件'),60000);
+          es.stopTimer=setTimeout(()=>terminate(es,'MP4 封装或检查超时，未提供未经检查的文件'),60000);
           try{
             const recorded=new Blob(chunks,{type:rec.mimeType||mime});if(!recorded.size)throw Error('录制结果为空');
             if(!es.finishing)throw Error('录制提前结束，未生成完整成品');
-            el('exportProgressText').textContent='正在合并原声并生成 MOV';el('exportStatus').textContent=es.audioPlan?'正在无损复制原始 AAC 音轨':'正在封装无音轨 MOV';
+            el('exportProgressText').textContent='正在合并原声并生成 MP4';el('exportStatus').textContent=es.audioPlan?'正在无损复制原始 AAC 音轨':'正在封装无音轨 MP4';
             const picture=await remuxQuickTime(recorded);if(exportState!==es)return;
-            const blob=await mergeOriginalAAC(picture,es.audioPlan);if(exportState!==es)return;
+            const combined=await mergeOriginalAAC(picture,es.audioPlan);if(exportState!==es)return;
+            const blob=await makePhoneMP4(combined);if(exportState!==es)return;
             const boxes=await readMovie(blob);if(exportState!==es)return;
             if(!boxes.ftyp||!boxes.moov)throw Error('成品封装不完整');
-            const info=mediaInfo(boxes.moov),qt=String.fromCharCode(...boxes.ftyp.subarray(8,12))==='qt  ';
-            if(!info.avc||(es.audioPlan&&!info.aac)||!qt)throw Error('成品编码检查失败，不下载不兼容文件');
+            const info=mediaInfo(boxes.moov),standardMP4=String.fromCharCode(...boxes.ftyp.subarray(8,12))==='isom';
+            if(!info.avc||(es.audioPlan&&!info.aac)||!standardMP4)throw Error('成品编码检查失败，不下载不兼容文件');
             if(es.audioPlan){const check=await prepareOriginalAAC(blob);if(exportState!==es)return;if(!check||check.sampleCount!==es.audioPlan.sampleCount||check.total!==es.audioPlan.total)throw Error('成品原音频样本检查失败，不提供静音成品')}
             if(!es.finishing)throw Error('录制提前结束，未生成完整成品');
-            if(resultURL)URL.revokeObjectURL(resultURL);resultURL=URL.createObjectURL(blob);const a=el('resultLink');a.href=resultURL;a.download=state.projectName+'_GRCN.mov';a.textContent='保存 '+a.download;a.hidden=false;
+            if(resultURL)URL.revokeObjectURL(resultURL);resultURL=URL.createObjectURL(blob);const a=el('resultLink');a.href=resultURL;a.download=state.projectName+'_GRCN.mp4';a.textContent='下载 '+a.download;a.hidden=false;resultFile=new File([blob],a.download,{type:'video/mp4'});const preview=el('resultPreview');preview.muted=false;preview.volume=1;preview.src=resultURL;preview.hidden=false;el('resultAudioHint').hidden=false;el('shareResult').hidden=!(navigator.canShare&&navigator.canShare({files:[resultFile]}));
             const actual=trackStats(boxes.moov),actualLabel=fmtStats(actual);
-            el('exportStatus').textContent='MOV 已完成 · '+outW+'×'+outH+' · '+(blob.size/1048576).toFixed(2)+' MB · '+(actualLabel?'成品 '+actualLabel:'目标 '+target+'，成品实际参数未识别')+(es.audioPlan?' · 已复制 '+es.audioPlan.sampleCount+' 个原始 AAC 样本':' · 无音轨')+'。请点击保存并检查音画。';
+            el('exportStatus').textContent='MP4 已完成 · '+outW+'×'+outH+' · '+(blob.size/1048576).toFixed(2)+' MB · '+(actualLabel?'成品 '+actualLabel:'目标 '+target+'，成品实际参数未识别')+(es.audioPlan?' · 已复制 '+es.audioPlan.sampleCount+' 个原始 AAC 样本':' · 无音轨')+'。请点击保存并检查音画。';
           }catch(e){if(exportState===es)el('exportStatus').textContent=e.message}finally{if(exportState===es)finishExport(es)}
         };
         es.ended=()=>finalizeExport(es);es.failed=()=>terminate(es,'视频解码失败，已停止压制');es.paused=()=>{if(es.finishing||es.cancelled)return;if(videoEl.ended||videoEl.duration-videoEl.currentTime<=Math.max(.08,2/fps))finalizeExport(es)};
@@ -1017,6 +1043,8 @@ async function mergeOriginalAAC(video,plan){
       }catch(e){if(exportState===es)terminate(es,'导出失败：'+e.message)}
     };
 
+    el('shareResult').onclick=async()=>{if(!resultFile)return;try{await navigator.share({files:[resultFile]})}catch(e){if(e.name!=='AbortError')el('exportStatus').textContent='系统分享失败，请使用下载链接：'+e.message}};
+    el('resultPreview').addEventListener('error',()=>{el('exportStatus').textContent='成品浏览器预览失败：'+(el('resultPreview').error?.message||el('resultPreview').error?.code||'未知错误')});
     // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {
       if (exportState || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;

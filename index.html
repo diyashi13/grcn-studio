@@ -134,7 +134,7 @@
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V5.6 OCR 精细对轴</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V5.6.1 OCR 精细对轴</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
       <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择字幕 <input id="subFile" type="file"></label><p style="font-size:11px;color:#607186;margin:0">仅支持 SRT / TXT / JSON / ASS / SSA / VTT</p><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕（字幕可选）</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><button id="openAI" type="button" style="background:#e6f7fc;border-color:#00a3c9;color:#006d89;font-weight:700">AI 听写与精校翻译</button>
@@ -162,7 +162,7 @@ python grcn-transcribe.py video.mp4
 <button id="screenOCRStart" type="button">识别画面英文字幕</button> <button id="screenOCRCancel" type="button" hidden>取消识别</button>
 <progress id="screenOCRProgress" max="100" value="0" hidden style="width:100%"></progress>
 <p id="screenOCRStatus" role="status" style="font-size:12px;color:#526779">尚未扫描画面；未扫描时使用音频对轴。</p>
-<textarea id="screenOCRPreview" readonly hidden rows="5" style="width:100%;font-size:12px" aria-label="OCR候选时间轴"></textarea>
+<button id="screenOCRAdd" type="button">手动补录漏识别的英文字幕</button><textarea id="screenOCRPreview" readonly hidden rows="5" style="width:100%;font-size:12px" aria-label="OCR候选时间轴"></textarea>
 <div id="screenOCRReview" hidden style="border:1px solid #b6dce6;border-radius:8px;padding:8px;display:grid;gap:6px">
 <label style="font-size:12px">逐条核对画面英文字幕 <select id="screenOCRCandidate" style="width:100%"></select></label>
 <textarea id="screenOCRText" rows="2" style="width:100%;font-size:13px" placeholder="英文字幕"></textarea>
@@ -1337,7 +1337,7 @@ function groupScreenSamples(samples,duration,step){
         const good=words.filter(w=>w.length>=2||/^[ia]$/i.test(w));
         const letterRatio=(text.match(/[A-Za-z0-9]/g)||[]).length/Math.max(1,text.replace(/\s/g,'').length);
         if(!good.length||good.length/Math.max(1,words.length)<.65||letterRatio<.7||l.confidence<50||text.length>160)return null;
-        if(/^(?:crowd\s*strike|team\s*viewer|snapdragon|signify|mercedes(?:-amg)?|petronas|ineos|amg|hp|new year['’]?s resolutions?)$/i.test(text))return null;
+        if(/^(?:crowd\s*strike|team\s*viewer|snapdragon|signify|mercedes(?:-amg)?|petronas|ineos|amg|hp)$/i.test(text))return null;
         return {text,confidence:l.confidence};
       }
       const valid=pool.map(clean).filter(Boolean);
@@ -1360,6 +1360,17 @@ function groupScreenSamples(samples,duration,step){
       el('screenOCRReviewStatus').textContent=c.rejected?'已排除（可重新确认）':c.verified?'已人工确认':'出现区间 '+c.startWindow.join('–')+'s；消失区间 '+c.endWindow.join('–')+'s。请在原画面核对后确认。';
     }
     el('screenOCRCandidate').onchange=screenLoadCandidate;
+    el('screenOCRAdd').onclick=()=>{
+      if(aiBusy||exportState||screenReviewBusy)return;
+      try{aiReady('video');stopPlayback();if(videoEl.seeking)throw Error('请等当前画面定位完成');
+        if(screenOCR?.file!==loadedFile){screenOCR={file:loadedFile,track:{source:'manual-screen-caption-review',verified:false,candidates:[]}}}
+        const t=Number(videoEl.currentTime.toFixed(3)),cs=screenOCR.track.candidates;
+        const c={id:cs.reduce((n,x)=>Math.max(n,Number(x.id)||0),-1)+1,start:t,end:t,en:'',confidence:null,sampleCount:0,staticCandidate:false,rejected:true,verified:false,timingStatus:'manual-draft',startWindow:[t,t],endWindow:[t,t]};
+        cs.push(c);screenRenderList(cs.length-1);el('aiTask').hidden=true;
+        el('screenOCRReviewStatus').textContent='请输入画面英文字幕，核对出现和消失位置后点「确认此条」。未确认草稿不参与精校。';
+        el('screenOCRText').focus();
+      }catch(e){el('screenOCRStatus').textContent=e.message}
+    };
     async function screenJump(t){
       if(aiBusy||exportState||screenReviewBusy||!hasVideo)return;
       if(!Number.isFinite(t))return;
@@ -1384,7 +1395,7 @@ function groupScreenSamples(samples,duration,step){
     el('screenOCRReject').onclick=()=>{const c=selectedScreen();if(aiBusy||!c)return;c.rejected=true;c.verified=false;el('aiTask').hidden=true;screenRenderList(Number(el('screenOCRCandidate').value))};
     el('screenOCRCancel').onclick=()=>screenOCRJob?.cancel('已取消 OCR；保留原字幕和上次完整扫描结果');
     el('screenOCRStart').onclick=async()=>{
-      if(aiBusy||exportState||el('loadBoth').disabled)return;
+      if(aiBusy||exportState||screenReviewBusy||el('loadBoth').disabled)return;
       const status=el('screenOCRStatus'), progress=el('screenOCRProgress');
       let job=null, worker=null, timer=null, previousTime=0, controls=[];
       try{
@@ -1394,6 +1405,7 @@ function groupScreenSamples(samples,duration,step){
         if(![.1,.2,.5].includes(step))throw Error('无效抽帧间隔');
         stopPlayback();previousTime=videoEl.currentTime;
         const file=loadedFile,duration=state.duration,samples=[];
+        if(screenOCR?.file===file&&screenOCR.track.candidates.some(c=>c.verified&&!c.rejected)&&!confirm('重新扫描将替换现有 OCR 参考（包括已人工确认的边界）。继续？'))return;
         let rejectCancel;
         const cancelled=new Promise((_,reject)=>{rejectCancel=reject});
         job={cancelled:false,cancel:message=>{if(!job.cancelled){job.cancelled=true;rejectCancel(Error(message))}}};

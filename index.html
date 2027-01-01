@@ -159,6 +159,14 @@ main>div>section #exportVideoBtn,#loadBoth{color:white!important}
 main>div>section .text-\[\#0099bd\],main>div>section .text-\[\#008fb3\]{color:#00627b!important}
 main>div>section .text-\[var\(--muted-foreground\)\]{color:#46576a!important}
 @media(min-width:850px){main>#clipPanel{grid-row:2!important}main>div:last-child{grid-column:2;grid-row:1}main>section:first-child{grid-column:1;grid-row:1}}
+/* Prevent intrinsic filmstrip width from expanding the grid or page. */
+main{min-width:0;width:100%}
+#clipPanel{grid-template-columns:minmax(0,1fr)!important;width:100%;max-width:100%;min-width:0}
+#clipPanel>*{min-width:0;max-width:100%}
+#clipTimelineShell{width:100%;min-width:0;overflow:hidden}
+#clipScroll{display:block;width:100%;max-width:100%;min-width:0;contain:inline-size;overflow-anchor:none;direction:ltr}
+#clipContent{max-width:none!important;flex:none;overflow-anchor:none}
+#clipTrack,#clipRuler,#clipSubtitleTrack{max-width:none!important}
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
@@ -166,7 +174,7 @@ main>div>section .text-\[var\(--muted-foreground\)\]{color:#46576a!important}
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.8.3 视觉时间轴</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.8.4 时间轴修复</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
       <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择字幕 <input id="subFile" type="file"></label><p style="font-size:11px;color:#607186;margin:0">仅支持 SRT / TXT / JSON / ASS / SSA / VTT</p><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
@@ -1196,7 +1204,7 @@ async function makePhoneMP4(source){
     el('resultPreview').addEventListener('error',()=>{el('exportStatus').textContent='成品浏览器预览失败：'+(el('resultPreview').error?.message||el('resultPreview').error?.code||'未知错误')});
     // Independent non-destructive clip timeline. Subtitle times remain source-relative until an edited MP4 is applied.
     let clipList=[],clipIdx=0,clipSource=null,clipLength=0,clipUndoStack=[],clipRedoStack=[],clipJob=null,clipBusy=false,clipOutput=null,clipURL=null,clipDrag=null;
-    let clipPx=48,clipThumbs=[],clipThumbJob=null,clipScrollRAF=0,clipScrollTarget=null,clipScrollTargetAt=0,clipTap=null,clipRenderedWidth=0,clipScrubUntil=0;
+    let clipPx=48,clipThumbs=[],clipThumbJob=null,clipScrollRAF=0,clipScrollTarget=null,clipScrollTargetAt=0,clipTap=null,clipRenderedWidth=0,clipScrubUntil=0,clipUserUntil=0;
     const clipMin=.05,clipRound=t=>Math.round(t*1000)/1000;
     function clipCopy(cs){return cs.map(c=>({start:c.start,end:c.end}))}
     function clipTotal(cs){return cs.reduce((n,c)=>n+c.end-c.start,0)}
@@ -1208,7 +1216,7 @@ async function makePhoneMP4(source){
     function clipClear(){clipInvalidate();clipList=[];clipLength=0;clipSource=null;clipUndoStack=[];clipRedoStack=[];clipIdx=0;el('clipPreviewMode').checked=true;clipThumbClear();clipRender()}
     function clipInit(){
       clipInvalidate();clipSource=loadedFile;clipLength=state.duration;clipList=[{start:0,end:clipLength}];clipIdx=0;clipUndoStack=[];clipRedoStack=[];
-      el('clipPreviewMode').checked=true;clipThumbClear();clipRender();clipLoadThumbs(loadedFile);
+      el('clipPreviewMode').checked=true;clipThumbClear();clipScrubUntil=0;clipUserUntil=0;clipRender();clipSeek(0);clipLoadThumbs(loadedFile);
       el('clipStatus').textContent='滑动胶片定位白线，点击分割；选中不要的区间后删除。字幕轨会实时跟随，原文件不变。';
     }
     function clipSnapshot(){return {list:clipCopy(clipList),idx:clipIdx}}
@@ -1252,7 +1260,7 @@ async function makePhoneMP4(source){
     async function clipLoadThumbs(file){
       if(!file||!clipLength)return;const v=document.createElement('video'),url=URL.createObjectURL(file),job={video:v,url,cancelled:false};
       clipThumbJob=job;v.muted=true;v.playsInline=true;v.preload='auto';
-      const count=Math.max(1,Math.min(72,Math.ceil(clipLength/1.25))),duration=clipLength;
+      const count=Math.max(1,Math.min(120,Math.ceil(clipLength/.75))),duration=clipLength;
       el('clipThumbStatus').textContent='正在读取视频缩略图…';
       try{
         await new Promise((resolve,reject)=>{let timer;v.onloadeddata=()=>{clearTimeout(timer);resolve()};v.onerror=()=>{clearTimeout(timer);reject(Error('缩略图解码失败'))};timer=setTimeout(()=>reject(Error('缩略图初始化超时')),10000);v.src=url;v.load()});
@@ -1276,7 +1284,7 @@ async function makePhoneMP4(source){
       for(const block of el('clipTrack').querySelectorAll('[data-clip]:not([data-trim])')){
         const c=clipList[Number(block.dataset.clip)];if(!c)continue;
         block.querySelectorAll('.clip-tile').forEach(n=>n.remove());
-        const len=c.end-c.start,n=Math.min(180,Math.max(1,Math.ceil(len*clipPx/68))),available=clipThumbs.filter(x=>x.time>=c.start&&x.time<c.end);if(!available.length)continue;
+        const len=c.end-c.start,n=Math.min(180,Math.max(1,Math.ceil(len*clipPx/68))),available=clipThumbs.filter(x=>x.time>=c.start&&x.time<c.end);if(!available.length){const label=block.querySelector('.clip-label');if(label)label.textContent+=' · 待取帧';continue;}
         for(let j=0;j<n;j++){
           const t=c.start+(j+.5)*len/n,thumb=available.reduce((best,x)=>Math.abs(x.time-t)<Math.abs(best.time-t)?x:best,available[0]);
           const img=document.createElement('img');img.className='clip-tile';img.alt='';img.draggable=false;img.src=thumb.url;
@@ -1369,16 +1377,17 @@ async function makePhoneMP4(source){
     el('clipRedo').onclick=()=>{if(!clipReady()||!clipRedoStack.length)return;stopPlayback();clipUndoStack.push(clipSnapshot());clipRestore(clipRedoStack.pop())};
     el('clipReset').onclick=()=>{if(!clipReady()||!clipModified())return;stopPlayback();clipRecord(clipSnapshot());clipList=[{start:0,end:clipLength}];clipIdx=0;clipRender()};
     const clipScroll=el('clipScroll');
-    clipScroll.addEventListener('wheel',e=>{if(clipReady()&&Math.abs(e.deltaX)<Math.abs(e.deltaY)&&e.shiftKey){e.preventDefault();clipScroll.scrollLeft+=e.deltaY}},{passive:false});
+    clipScroll.addEventListener('wheel',e=>{clipUserUntil=performance.now()+1000;clipScrollTarget=null;if(clipReady()&&Math.abs(e.deltaX)<Math.abs(e.deltaY)&&e.shiftKey){e.preventDefault();clipScroll.scrollLeft+=e.deltaY}},{passive:false});
     clipScroll.addEventListener('scroll',()=>{
       if(!clipReady()||clipDrag)return;
       const x=clipScroll.scrollLeft;
+      if(performance.now()>clipUserUntil&&!clipTap)return;
       if(clipScrollTarget!=null&&Math.abs(x-clipScrollTarget)<2&&performance.now()-clipScrollTargetAt<300)return;
-      clipScrollTarget=null;clipScrubUntil=performance.now()+250;if(clipScrollRAF)return;
+      clipScrollTarget=null;clipUserUntil=performance.now()+800;clipScrubUntil=performance.now()+250;if(clipScrollRAF)return;
       clipScrollRAF=requestAnimationFrame(()=>{clipScrollRAF=0;if(!clipReady()||clipDrag)return;const p=clipSourceAt(clipScroll.scrollLeft/clipPx);stopPlayback();if(Math.abs(videoEl.currentTime-p.time)>.0005)videoEl.currentTime=p.time;currentTime=p.time;syncStageOverlay();el('clipDuration').textContent='成片 '+(clipScroll.scrollLeft/clipPx).toFixed(2)+' / '+clipTotal(clipList).toFixed(2)+'s · 原片 '+p.time.toFixed(2)+'s'});
     },{passive:true});
     clipScroll.addEventListener('pointerdown',e=>{
-      if(!clipReady())return;const h=e.target.closest('[data-trim]'),b=e.target.closest('[data-clip]'),sub=e.target.closest('[data-cue]');
+      if(!clipReady())return;clipUserUntil=performance.now()+1500;clipScrollTarget=null;const h=e.target.closest('[data-trim]'),b=e.target.closest('[data-clip]'),sub=e.target.closest('[data-cue]');
       if(h){e.preventDefault();stopPlayback();clipIdx=Number(h.dataset.clip);const c=clipSelected(),side=h.dataset.trim;
         clipDrag={id:e.pointerId,side,before:clipSnapshot(),x:e.clientX,initial:c[side],px:clipPx,changed:false};clipScroll.setPointerCapture(e.pointerId);return}
       clipTap={id:e.pointerId,x:e.clientX,y:e.clientY,scroll:clipScroll.scrollLeft,clip:b?Number(b.dataset.clip):null,cue:sub?Number(sub.dataset.cue):null,source:sub?Number(sub.dataset.source):null,mouse:e.pointerType==='mouse'};if(clipTap.mouse){e.preventDefault();clipScroll.setPointerCapture(e.pointerId)}

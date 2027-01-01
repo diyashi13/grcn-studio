@@ -138,9 +138,9 @@
 #clipPanel #clipBuild{background:#006b94!important;border-color:#58bce4!important;color:white!important}
 #clipPanel #clipDelete:not(:disabled){background:#7d2934!important;border-color:#bd6970!important}
 #clipPanel input[type=checkbox]{accent-color:#00a3e4}
-#clipPanel #clipScroll{background:#1b2027;overflow-x:auto;overflow-y:hidden;padding:0;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x}
+#clipPanel #clipScroll{background:#1b2027;overflow-x:auto;overflow-y:hidden;padding:0;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:none}
 #clipPanel #clipContent{position:relative;display:block;box-sizing:content-box}
-#clipPanel #clipRuler,#clipPanel #clipTrack,#clipPanel #clipSubtitleTrack{position:relative;overflow:hidden;touch-action:pan-x}
+#clipPanel #clipRuler,#clipPanel #clipTrack,#clipPanel #clipSubtitleTrack{position:relative;overflow:hidden;touch-action:none}
 #clipPanel #clipTrack{height:76px;background:#222a33}
 #clipPanel #clipSubtitleTrack{height:64px;background:#222a33;border-radius:5px;margin-top:5px}
 #clipPanel #clipRuler{height:25px;color:#d0dae5;font-size:10px}
@@ -174,7 +174,7 @@ main{min-width:0;width:100%}
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.8.5 文件清除</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.8.6 手势缩放</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
       <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><button type="button" id="clearVideoFile" style="color:#243447;background:#e5edf4">清除视频</button><label>选择字幕 <input id="subFile" type="file"></label><button type="button" id="clearSubFile" style="color:#243447;background:#e5edf4">清除字幕</button><p style="font-size:11px;color:#607186;margin:0">仅支持 SRT / TXT / JSON / ASS / SSA / VTT</p><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
@@ -223,7 +223,7 @@ main{min-width:0;width:100%}
       <section id="clipPanel" class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3 shadow-sm" style="grid-column:1/-1;display:grid;gap:9px;min-width:0;grid-row:2">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="font-size:15px;font-weight:700;color:#007a99">基础剪辑 · GR 纯享版</h2><span id="clipDuration" style="font-size:12px;color:#526779">未载入视频</span></div>
         <p style="font-size:12px">左右滑动胶片定位中间白线，轻点选中视频片段，拖白色手柄调整首尾。时间轴按成片顺序自动吸附拼接，字幕轨实时跟随。</p>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"><button id="clipSplit" type="button">✂ 分割</button><button id="clipDelete" type="button">删除选中</button><button id="clipUndo" type="button">↶ 撤销</button><button id="clipRedo" type="button">↷ 重做</button><button id="clipReset" type="button">重置剪辑</button><label style="font-size:12px">缩放 <select id="clipZoom"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"><button id="clipSplit" type="button">✂ 分割</button><button id="clipDelete" type="button">删除选中</button><button id="clipUndo" type="button">↶ 撤销</button><button id="clipRedo" type="button">↷ 重做</button><button id="clipReset" type="button">重置剪辑</button><label style="font-size:12px">缩放 <input id="clipZoom" type="range" min="0.25" max="12" step="0.01" value="1" style="width:90px;vertical-align:middle" aria-label="时间轴缩放"><output id="clipZoomValue">1×</output></label></div>
         <div id="clipTimelineShell">
           <div id="clipScroll"><div id="clipContent">
             <div id="clipRuler" aria-label="成片时间刻度"></div>
@@ -1325,7 +1325,7 @@ async function makePhoneMP4(source){
     function clipRender(){
       const track=el('clipTrack'),ruler=el('clipRuler'),select=el('clipSelect'),enabled=clipReady(),c=clipSelected(),z=Number(el('clipZoom').value)||1;
       track.replaceChildren();ruler.replaceChildren();select.replaceChildren();
-      const total=clipTotal(clipList),viewport=el('clipScroll').clientWidth||300;clipPx=48*z;
+      const total=clipTotal(clipList),viewport=el('clipScroll').clientWidth||300;clipPx=48*z;el("clipZoomValue").textContent=Number(z.toFixed(2))+"×";
       const content=el('clipContent');content.style.width=Math.max(1,total*clipPx)+'px';content.style.paddingLeft=content.style.paddingRight=(viewport/2)+'px';
       clipRenderedWidth=viewport;track.style.width=ruler.style.width=el('clipSubtitleTrack').style.width=Math.max(1,total*clipPx)+'px';
       el('clipSequence').textContent=clipList.length?clipList.length+' 个保留片段 · 已删除 '+Math.max(0,clipLength-total).toFixed(2)+'s · 成片 '+total.toFixed(2)+'s':'尚未保留片段';
@@ -1340,7 +1340,7 @@ async function makePhoneMP4(source){
         }
         track.append(block);const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+' · 原片 '+x.start.toFixed(2)+'–'+x.end.toFixed(2)+'s';select.append(opt);offset+=x.end-x.start;
       }
-      if(total){const tick=clipPx>=192?.5:clipPx>=96?1:2;for(let t=0;t<=total+.001;t+=tick){const mark=document.createElement('span');mark.textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+(tick<1&&t%1?'.5':'');Object.assign(mark.style,{position:'absolute',left:t*clipPx+'px',top:'2px',height:'20px',borderLeft:'1px solid #667584',paddingLeft:'4px',whiteSpace:'nowrap'});ruler.append(mark)}}
+      if(total){const tick=clipPx>=384?.1:clipPx>=192?.5:clipPx>=96?1:clipPx>=48?2:clipPx>=24?5:10;for(let t=0;t<=total+.001;t+=tick){const mark=document.createElement('span');mark.textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+(tick<1?'.'+Math.round((t%1)*10)%10:'');Object.assign(mark.style,{position:'absolute',left:t*clipPx+'px',top:'2px',height:'20px',borderLeft:'1px solid #667584',paddingLeft:'4px',whiteSpace:'nowrap'});ruler.append(mark)}}
       clipPaintThumbs();clipCaptionRender();
       select.value=String(clipIdx);el('clipIn').value=c?c.start.toFixed(3):'';el('clipOut').value=c?c.end.toFixed(3):'';
       for(const id of ['clipSplit','clipDelete','clipSetBounds','clipJumpIn','clipJumpOut','clipTrimIn','clipTrimOut','clipSelect','clipIn','clipOut','clipPrev','clipNext'])el(id).disabled=!enabled||!c;
@@ -1359,7 +1359,19 @@ async function makePhoneMP4(source){
     }
     function clipBoundaryError(){el('clipStatus').textContent='起止点无效：每段至少0.05秒，不能覆盖相邻片段或超出原视频。'}
     el('clipSelect').onchange=()=>clipSelectIndex(Number(el('clipSelect').value),true);
-    el('clipZoom').onchange=clipRender;
+    function clipZoomAt(z,anchor,anchorTime){
+      if(!clipReady()||clipDrag)return;
+      const sc=el('clipScroll'),mid=sc.clientWidth/2;
+      anchor=Number.isFinite(anchor)?anchor:mid;
+      const t=Number.isFinite(anchorTime)?anchorTime:(sc.scrollLeft+anchor-mid)/clipPx;
+      stopPlayback();if(clipScrollRAF){cancelAnimationFrame(clipScrollRAF);clipScrollRAF=0}
+      clipScrubUntil=performance.now()+500;clipUserUntil=0;clipTap=null;
+      el('clipZoom').value=clamp(z,.25,12);clipRender();
+      const x=clamp(t*clipPx-anchor+mid,0,Math.max(0,sc.scrollWidth-sc.clientWidth));
+      clipScrollTarget=x;clipScrollTargetAt=performance.now();sc.scrollLeft=x;
+      const p=clipSourceAt(sc.scrollLeft/clipPx);setTime(p.time);el('clipDuration').textContent='成片 '+(sc.scrollLeft/clipPx).toFixed(2)+' / '+clipTotal(clipList).toFixed(2)+'s · 原片 '+p.time.toFixed(2)+'s';
+    }
+    el('clipZoom').oninput=()=>clipZoomAt(Number(el('clipZoom').value));
     el('clipPrev').onclick=()=>clipSelectIndex(clipIdx-1,true);el('clipNext').onclick=()=>clipSelectIndex(clipIdx+1,true);
     el('clipBack').onclick=()=>clipSeek(videoEl.currentTime-.1);el('clipForward').onclick=()=>clipSeek(videoEl.currentTime+.1);
     el('clipJumpIn').onclick=()=>{if(clipSelected())clipSeek(clipSelected().start)};
@@ -1382,7 +1394,23 @@ async function makePhoneMP4(source){
     el('clipRedo').onclick=()=>{if(!clipReady()||!clipRedoStack.length)return;stopPlayback();clipUndoStack.push(clipSnapshot());clipRestore(clipRedoStack.pop())};
     el('clipReset').onclick=()=>{if(!clipReady()||!clipModified())return;stopPlayback();clipRecord(clipSnapshot());clipList=[{start:0,end:clipLength}];clipIdx=0;clipRender()};
     const clipScroll=el('clipScroll');
-    clipScroll.addEventListener('wheel',e=>{clipUserUntil=performance.now()+1000;clipScrollTarget=null;if(clipReady()&&Math.abs(e.deltaX)<Math.abs(e.deltaY)&&e.shiftKey){e.preventDefault();clipScroll.scrollLeft+=e.deltaY}},{passive:false});
+    const clipTouches=new Map();let clipPinch=null,clipTouchBlocked=false;
+    function clipTouchPair(){const a=[...clipTouches.values()];return {distance:Math.max(8,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),anchor:(a[0].x+a[1].x)/2-clipScroll.getBoundingClientRect().left}}
+    clipScroll.addEventListener('pointerdown',e=>{
+      if(e.pointerType!=='touch'||!clipReady())return;
+      clipTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});clipScroll.setPointerCapture(e.pointerId);
+      if(clipTouches.size>=2){e.preventDefault();e.stopImmediatePropagation();if(clipDrag){const d=clipDrag;clipDrag=null;clipList=clipCopy(d.before.list);clipIdx=d.before.idx;clipRender()}clipTap=null;clipTouchBlocked=true;const p=clipTouchPair();clipPinch={distance:p.distance,z:clipPx/48,time:(clipScroll.scrollLeft+p.anchor-clipScroll.clientWidth/2)/clipPx};stopPlayback()}
+    },true);
+    clipScroll.addEventListener('pointermove',e=>{
+      if(!clipTouches.has(e.pointerId))return;
+      clipTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(clipTouchBlocked){e.preventDefault();e.stopImmediatePropagation();if(clipPinch&&clipTouches.size>=2){const p=clipTouchPair();clipZoomAt(clipPinch.z*p.distance/clipPinch.distance,p.anchor,clipPinch.time)}}
+    },true);
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])clipScroll.addEventListener(type,e=>{
+      if(!clipTouches.has(e.pointerId))return;clipTouches.delete(e.pointerId);
+      if(clipTouchBlocked){e.stopImmediatePropagation();clipTap=null;if(clipTouches.size<2)clipPinch=null;if(!clipTouches.size)clipTouchBlocked=false}
+    },true);
+    clipScroll.addEventListener('wheel',e=>{if(clipReady()&&(e.ctrlKey||e.metaKey)){e.preventDefault();clipZoomAt(clipPx/48*Math.exp(-e.deltaY*(e.deltaMode===1?.04:.005)),e.clientX-clipScroll.getBoundingClientRect().left);return}clipUserUntil=performance.now()+1000;clipScrollTarget=null;if(clipReady()&&Math.abs(e.deltaX)<Math.abs(e.deltaY)&&e.shiftKey){e.preventDefault();clipScroll.scrollLeft+=e.deltaY}},{passive:false});
     clipScroll.addEventListener('scroll',()=>{
       if(!clipReady()||clipDrag)return;
       const x=clipScroll.scrollLeft;
@@ -1398,7 +1426,7 @@ async function makePhoneMP4(source){
       clipTap={id:e.pointerId,x:e.clientX,y:e.clientY,scroll:clipScroll.scrollLeft,clip:b?Number(b.dataset.clip):null,cue:sub?Number(sub.dataset.cue):null,source:sub?Number(sub.dataset.source):null,mouse:e.pointerType==='mouse'};if(clipTap.mouse){e.preventDefault();clipScroll.setPointerCapture(e.pointerId)}
     });
     clipScroll.addEventListener('pointermove',e=>{
-      if(!clipDrag){if(clipTap?.mouse&&clipTap.id===e.pointerId&&clipReady()&&Math.abs(e.clientX-clipTap.x)>5){e.preventDefault();clipScroll.scrollLeft=clipTap.scroll-(e.clientX-clipTap.x)}return}
+      if(!clipDrag){if(clipTap&&clipTap.id===e.pointerId&&clipReady()&&Math.abs(e.clientX-clipTap.x)>5){e.preventDefault();clipUserUntil=performance.now()+800;clipScrollTarget=null;clipScroll.scrollLeft=clipTap.scroll-(e.clientX-clipTap.x)}return}
       if(clipDrag.id!==e.pointerId||!clipReady())return;e.preventDefault();
       const c=clipSelected(),low=clipIdx?clipList[clipIdx-1].end:0,high=clipIdx+1<clipList.length?clipList[clipIdx+1].start:clipLength,t=clipDrag.initial+(e.clientX-clipDrag.x)/clipDrag.px,old=c[clipDrag.side];
       const start=clipDrag.side==='start'?clamp(t,low,c.end-clipMin):c.start,end=clipDrag.side==='end'?clamp(t,c.start+clipMin,high):c.end;
@@ -1413,6 +1441,10 @@ async function makePhoneMP4(source){
       if(tap.clip!=null){clipIdx=tap.clip;clipRender()}clipSeek(clipSourceAt(t).time);
     }
     for(const type of ['pointerup','pointercancel','lostpointercapture'])clipScroll.addEventListener(type,clipEndDrag);
+    let safariZoom=null;
+    clipScroll.addEventListener('gesturestart',e=>{if(!clipReady()||clipTouches.size)return;e.preventDefault();safariZoom=clipPx/48},{passive:false});
+    clipScroll.addEventListener('gesturechange',e=>{if(safariZoom===null||clipTouches.size)return;e.preventDefault();clipZoomAt(safariZoom*e.scale)},{passive:false});
+    clipScroll.addEventListener('gestureend',()=>{safariZoom=null});
     window.addEventListener('resize',()=>{if(!clipDrag&&Math.abs((el('clipScroll').clientWidth||300)-clipRenderedWidth)>1)clipRender()});
     // Preview source video skipping removed gaps. Actual export cuts decoded picture and audio, not screen recording.
     function clipPlayback(){

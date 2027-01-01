@@ -174,10 +174,10 @@ main{min-width:0;width:100%}
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.8.4 时间轴修复</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.8.5 文件清除</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
-      <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择字幕 <input id="subFile" type="file"></label><p style="font-size:11px;color:#607186;margin:0">仅支持 SRT / TXT / JSON / ASS / SSA / VTT</p><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
+      <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><button type="button" id="clearVideoFile" style="color:#243447;background:#e5edf4">清除视频</button><label>选择字幕 <input id="subFile" type="file"></label><button type="button" id="clearSubFile" style="color:#243447;background:#e5edf4">清除字幕</button><p style="font-size:11px;color:#607186;margin:0">仅支持 SRT / TXT / JSON / ASS / SSA / VTT</p><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
     </header>
 
     <!-- Main Responsive Grid: Single column mobile (like reference screenshot), 2-col desktop -->
@@ -888,15 +888,20 @@ main{min-width:0;width:100%}
       if(margin!==null)state.style.marginV=margin;if(wmX!==null)state.wm.xPx=wmX;if(wmY!==null)state.wm.yPx=wmY;clampWm();
       state.cues=cues.sort((a,b)=>a.start-b.start);selectCue(0,false);return {count:cues.length,note}
     }
+    let importBusy=false;
+    function clearImportedSub(){pendingSubtitle=null;loadedSub=null;subInput.value='';state.cues=[];selectCue(0,false);clipRender();el('subStatus').textContent='尚未选择字幕'}
+    function clearImportedVideo(){stopPlayback();hasVideo=false;loadedFile=null;sourceHasAudio=null;sourceStats=null;state.duration=0;currentTime=0;videoEl.removeAttribute('src');videoEl.load();if(objectURL)URL.revokeObjectURL(objectURL);objectURL=null;el('videoFile').value='';videoEl.classList.add('hidden');el('emptyStage').classList.remove('hidden');clipClear();el('clipStatus').textContent='请先加载视频';syncStageOverlay()}
+    el('clearSubFile').onclick=()=>{if(importBusy||exportState||clipBusy)return;clearImportedSub();el('loadStatus').textContent=hasVideo?'视频保留 · 字幕已清除':'字幕已清除'};
+    el('clearVideoFile').onclick=()=>{if(importBusy||exportState||clipBusy)return;clearImportedVideo();el('loadStatus').textContent='视频已清除 · '+state.cues.length+' 句字幕保留'};
     el('loadBoth').onclick=async()=>{
-      if(exportState||clipBusy)return;const f=el('videoFile').files[0],sub=pendingSubtitle;if(!f&&!sub)return showToast('请选择视频或字幕');el('loadBoth').disabled=true;let method='已载入',videoError='',subError='',parsed=null;
+      if(importBusy||exportState||clipBusy)return;const f=el('videoFile').files[0];let sub=pendingSubtitle;if(!f&&!sub)return showToast('请选择视频或字幕');importBusy=true;el('loadBoth').disabled=true;el('clearVideoFile').disabled=true;el('clearSubFile').disabled=true;let method='已载入',videoError='',subError='',parsed=null;
       try{
-        if(f&&(f!==loadedFile||!hasVideo)){try{method=await loadLocalVideo(f);loadedFile=f;clipInit()}catch(e){videoError=e.message;clipClear()}}
+        if(f&&(f!==loadedFile||!hasVideo)){if(loadedFile&&f!==loadedFile){const next=sub&&sub!==loadedSub?sub:null;clearImportedSub();sub=next;pendingSubtitle=next;}try{method=await loadLocalVideo(f);loadedFile=f;clipInit()}catch(e){videoError=e.message;clipClear()}}
         if(sub&&sub!==loadedSub){try{el('subStatus').textContent='正在读取 '+sub.name;parsed=await loadSub(sub);loadedSub=sub;showZh=true;el('toggleZhBtn').textContent='隐藏中文';el('subStatus').textContent='已导入 '+sub.name+' · '+parsed.count+' 句 · '+parsed.note;
           if(hasVideo){stopPlayback();const idx=state.cues.findIndex(c=>c.start<state.duration&&c.end>0&&c.zh.trim());if(idx>=0){selectCue(idx,true);syncStageOverlay()}else el('subStatus').textContent+=' · 时间轴超出视频范围，请检查时间或素材'}else selectCue(0,false)
         }catch(e){subError=e.message;el('subStatus').textContent='字幕读取失败：'+sub.name+' · '+subError}}
         el('loadStatus').textContent=(videoError?'视频加载失败：'+videoError:hasVideo?'已加载 '+state.canvasW+'×'+state.canvasH+' / '+state.duration.toFixed(2)+'秒 · '+method:'尚未载入视频')+' · '+(subError?'本次字幕读取失败（原字幕未替换）':state.cues.length+' 句字幕');
-      }finally{el('loadBoth').disabled=false}
+      }finally{importBusy=false;el('loadBoth').disabled=false;el('clearVideoFile').disabled=false;el('clearSubFile').disabled=false}
     };
     videoEl.addEventListener('error',()=>{if(hasVideo){hasVideo=false;syncStageOverlay();el('loadStatus').textContent='播放失败：'+(videoEl.error?.message||videoEl.error?.code)}});
 
@@ -1481,7 +1486,7 @@ async function makePhoneMP4(source){
         state.style={...style,fontSize:style.fontSize*sx,outlineWidth:style.outlineWidth*sx,marginV:style.marginV*sy,xbord:style.xbord*sx,ybord:style.ybord*sy};
         state.wm={...wm,xPx:wm.xPx*sx,yPx:wm.yPx*sy};clampWm();
         state.cues=remap.cues.map(c=>({...c,...(Number.isFinite(c.posX)?{posX:c.posX*sx}:{}),...(Number.isFinite(c.posY)?{posY:c.posY*sy}:{})}));
-        el('videoFile').value='';syncInputsFromState();selectCue(0,false);setTime(0);
+        el('videoFile').value='';pendingSubtitle=null;loadedSub=null;subInput.value='';el('subStatus').textContent='剪辑后字幕 · '+state.cues.length+' 句';syncInputsFromState();selectCue(0,false);setTime(0);
         clipInit();el('loadStatus').textContent='已载入剪辑结果 · '+method+' · '+state.cues.length+' 条字幕';
         el('clipStatus').textContent='已应用剪辑 MP4，字幕已按保留区间重新排列'+(remap.partial?'；'+remap.partial+' 条跨切点字幕需检查文字及边界':'')+'。可继续原版字幕校对和压制。';
       }catch(e){

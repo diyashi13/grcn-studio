@@ -215,7 +215,7 @@ python grcn-transcribe.py video.mp4
             <div id="ruleStatus" class="text-xs font-medium"></div>
           </div>
 
-          <div id="enRefWrap" class="text-xs text-[var(--muted-foreground)] flex items-center gap-2">
+          <p id="wordReview" hidden style="font-size:12px;color:#a16207;white-space:pre-wrap;overflow-wrap:anywhere"></p><div id="enRefWrap" class="text-xs text-[var(--muted-foreground)] flex items-center gap-2">
             <span class="shrink-0">原文参考</span>
             <input id="cueEnInput" type="text" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]" placeholder="可选英文原文" />
           </div>
@@ -517,7 +517,12 @@ python grcn-transcribe.py video.mp4
     function renderRuleBadge() {
       const cue = state.cues[activeIdx];
       const box = el("ruleStatus");
+      const review=el("wordReview");review.hidden=true;review.textContent="";
       if (!cue) { box.innerHTML = ""; return; }
+      const low=(cue.words||[]).filter(w=>w.lowConfidence===true);
+      if(low.length){review.hidden=false;review.textContent="待核听的低置信度词："+low.map(w=>w.text.trim()+" ("+w.start.toFixed(2)+"s"+(Number.isFinite(w.probability)?", "+Math.round(w.probability*100)+"%":"")+")").join("；")}
+      else if(cue.words?.length&&cue.words.every(w=>w.probability===null)){review.hidden=false;review.textContent="手机听写：已有词级时间轴，未提供词置信度"}
+      if(!cue.zh.trim()&&cue.en?.trim()){box.textContent="英文原稿 · 待精校翻译";return}
       const issues = checkCueRules(cue);
       if (issues.length === 0) {
         box.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">✓ 符合规范（句中逗号已允许）</span>`;
@@ -1244,7 +1249,7 @@ async function makePhoneMP4(source){
     syncInputsFromState();
     selectCue(0, false);
     setTime(0);
-    el("loadStatus").textContent="编辑器已启动 · 请选择两个文件后点击加载";
+    el("loadStatus").textContent="编辑器已启动 · 请选择视频，字幕可选";
   </script>
 </body>
 </html>

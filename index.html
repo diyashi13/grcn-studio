@@ -1276,9 +1276,9 @@ async function makePhoneMP4(source){
       for(const block of el('clipTrack').querySelectorAll('[data-clip]:not([data-trim])')){
         const c=clipList[Number(block.dataset.clip)];if(!c)continue;
         block.querySelectorAll('.clip-tile').forEach(n=>n.remove());
-        const len=c.end-c.start,n=Math.min(180,Math.max(1,Math.ceil(len*clipPx/68)));
+        const len=c.end-c.start,n=Math.min(180,Math.max(1,Math.ceil(len*clipPx/68))),available=clipThumbs.filter(x=>x.time>=c.start&&x.time<c.end);if(!available.length)continue;
         for(let j=0;j<n;j++){
-          const t=c.start+(j+.5)*len/n,thumb=clipThumbs.reduce((best,x)=>Math.abs(x.time-t)<Math.abs(best.time-t)?x:best,clipThumbs[0]);
+          const t=c.start+(j+.5)*len/n,thumb=available.reduce((best,x)=>Math.abs(x.time-t)<Math.abs(best.time-t)?x:best,available[0]);
           const img=document.createElement('img');img.className='clip-tile';img.alt='';img.draggable=false;img.src=thumb.url;
           Object.assign(img.style,{left:100*j/n+'%',width:100/n+'%',height:'100%'});block.insertBefore(img,block.firstChild)
         }
@@ -1369,6 +1369,7 @@ async function makePhoneMP4(source){
     el('clipRedo').onclick=()=>{if(!clipReady()||!clipRedoStack.length)return;stopPlayback();clipUndoStack.push(clipSnapshot());clipRestore(clipRedoStack.pop())};
     el('clipReset').onclick=()=>{if(!clipReady()||!clipModified())return;stopPlayback();clipRecord(clipSnapshot());clipList=[{start:0,end:clipLength}];clipIdx=0;clipRender()};
     const clipScroll=el('clipScroll');
+    clipScroll.addEventListener('wheel',e=>{if(clipReady()&&Math.abs(e.deltaX)<Math.abs(e.deltaY)&&e.shiftKey){e.preventDefault();clipScroll.scrollLeft+=e.deltaY}},{passive:false});
     clipScroll.addEventListener('scroll',()=>{
       if(!clipReady()||clipDrag)return;
       const x=clipScroll.scrollLeft;
@@ -1380,10 +1381,11 @@ async function makePhoneMP4(source){
       if(!clipReady())return;const h=e.target.closest('[data-trim]'),b=e.target.closest('[data-clip]'),sub=e.target.closest('[data-cue]');
       if(h){e.preventDefault();stopPlayback();clipIdx=Number(h.dataset.clip);const c=clipSelected(),side=h.dataset.trim;
         clipDrag={id:e.pointerId,side,before:clipSnapshot(),x:e.clientX,initial:c[side],px:clipPx,changed:false};clipScroll.setPointerCapture(e.pointerId);return}
-      clipTap={id:e.pointerId,x:e.clientX,y:e.clientY,scroll:clipScroll.scrollLeft,clip:b?Number(b.dataset.clip):null,cue:sub?Number(sub.dataset.cue):null,source:sub?Number(sub.dataset.source):null};
+      clipTap={id:e.pointerId,x:e.clientX,y:e.clientY,scroll:clipScroll.scrollLeft,clip:b?Number(b.dataset.clip):null,cue:sub?Number(sub.dataset.cue):null,source:sub?Number(sub.dataset.source):null,mouse:e.pointerType==='mouse'};if(clipTap.mouse){e.preventDefault();clipScroll.setPointerCapture(e.pointerId)}
     });
     clipScroll.addEventListener('pointermove',e=>{
-      if(!clipDrag||clipDrag.id!==e.pointerId||!clipReady())return;e.preventDefault();
+      if(!clipDrag){if(clipTap?.mouse&&clipTap.id===e.pointerId&&clipReady()&&Math.abs(e.clientX-clipTap.x)>5){e.preventDefault();clipScroll.scrollLeft=clipTap.scroll-(e.clientX-clipTap.x)}return}
+      if(clipDrag.id!==e.pointerId||!clipReady())return;e.preventDefault();
       const c=clipSelected(),low=clipIdx?clipList[clipIdx-1].end:0,high=clipIdx+1<clipList.length?clipList[clipIdx+1].start:clipLength,t=clipDrag.initial+(e.clientX-clipDrag.x)/clipDrag.px,old=c[clipDrag.side];
       const start=clipDrag.side==='start'?clamp(t,low,c.end-clipMin):c.start,end=clipDrag.side==='end'?clamp(t,c.start+clipMin,high):c.end;
       if(clipSetBounds(start,end,false)&&Math.abs(clipSelected()[clipDrag.side]-old)>.00001){clipDrag.changed=true;clipSeek(clipSelected()[clipDrag.side])}

@@ -134,10 +134,10 @@
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.6 字幕导入修复</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.7 iPhone 字幕选择</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
-      <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择字幕 <input id="subFile" type="file"></label><p style="font-size:11px;color:#607186">支持 SRT / TXT / JSON / ASS / SSA / VTT。默认使用 iPhone 兼容文件选择，读取时严格检查格式。<button id="subPickerCompat" type="button" style="font-size:11px;padding:3px 6px">开启文件筛选</button><span id="subStatus" style="display:block;margin-top:5px;overflow-wrap:anywhere" role="status">尚未选择字幕</span></p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
+      <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择字幕 <input id="subFile" type="file" accept=".srt,.txt,.json,.ass,.ssa,.vtt,application/octet-stream,text/plain,application/json,text/vtt"></label><p style="font-size:11px;color:#607186;margin:0">SRT / TXT / JSON / ASS / SSA / VTT</p><details id="subtitleFallback"><summary style="font-size:12px;color:#007a99">找不到 ASS / SRT？备用导入</summary><div style="display:grid;gap:8px;margin-top:8px"><label>浏览所有文件 <input id="subFileAny" type="file"></label><p style="font-size:11px;color:#607186">备用入口不使用系统筛选，但仍严格校验字幕格式。请在 iPhone「文件」中选择已下载的本地文件。</p><textarea id="subPaste" rows="4" placeholder="也可粘贴完整 SRT / ASS / SSA / VTT / JSON 内容（含时间轴）" style="width:100%;font-size:16px"></textarea><button id="subPasteLoad" type="button">读取粘贴的字幕</button></div></details><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
     </header>
 
     <!-- Main Responsive Grid: Single column mobile (like reference screenshot), 2-col desktop -->
@@ -738,10 +738,20 @@
     async function loadLocalVideo(f){const prior=!hasVideo&&state.cues.length?{w:state.canvasW,h:state.canvasH,margin:state.style.marginV,x:state.wm.xPx,y:state.wm.yPx}:null;stopPlayback();hasVideo=false;sourceHasAudio=null;sourceStats=null;state.duration=0;currentTime=0;videoEl.removeAttribute('src');videoEl.load();if(objectURL)URL.revokeObjectURL(objectURL);videoEl.classList.add('hidden');el('emptyStage').classList.remove('hidden');syncStageOverlay();const type=/\.mov$/i.test(f.name)?'video/quicktime':/\.webm$/i.test(f.name)?'video/webm':'video/mp4';let blob=new Blob([f],{type}),fixed=false;if((type==='video/mp4'||type==='video/quicktime')&&f.size<=80*1024*1024){let bytes=new Uint8Array(await f.arrayBuffer());sourceHasAudio=detectAudioTrack(bytes);if(type==='video/mp4'&&(fixed=repairKnownLevel(bytes)))blob=new Blob([bytes],{type})}if(type==='video/mp4'||type==='video/quicktime'){try{sourceStats=trackStats((await readMovie(blob)).moov);if(sourceStats?.hasAudio!==null&&sourceStats?.hasAudio!==undefined)sourceHasAudio=sourceStats.hasAudio}catch(e){console.warn('源参数读取失败',e)}}objectURL=URL.createObjectURL(blob);let errors=[];for(const method of blob.size<=32*1024*1024?['Blob','Base64']:['Blob']){try{el('loadStatus').textContent='读取视频 · '+method;await attemptVideo(method==='Blob'?objectURL:await dataURL(blob));if(!videoEl.videoWidth||!Number.isFinite(videoEl.duration))throw Error('视频元数据无效');hasVideo=true;state.projectName=f.name.replace(/\.[^.]+$/,'');state.canvasW=videoEl.videoWidth;state.canvasH=videoEl.videoHeight;state.duration=videoEl.duration;lockStyle();if(prior){const x=state.canvasW/prior.w,y=state.canvasH/prior.h;state.cues.forEach(c=>{if(Number.isFinite(c.posX))c.posX*=x;if(Number.isFinite(c.posY))c.posY*=y});state.style.marginV=prior.margin*y;state.wm.xPx=prior.x*x;state.wm.yPx=prior.y*y;clampWm()}stage.style.aspectRatio=state.canvasW+' / '+state.canvasH;stage.style.maxWidth='min(360px, '+(55*state.canvasW/state.canvasH)+'vh)';videoEl.classList.remove('hidden');el('emptyStage').classList.add('hidden');syncInputsFromState();syncStageOverlay();return method+(fixed?' · 已修正 H.264 标头':'')+(sourceHasAudio===false?' · 无音轨':'')+(fmtStats(sourceStats)?' · '+fmtStats(sourceStats):' · 源帧率/码率未完全识别')}catch(e){errors.push(method+': '+e.message)}}throw Error(errors.join('；'))}
 
     const subtitleExts=new Set(['srt','txt','json','ass','ssa','vtt']);
-    const subtitleAccept='.srt,.txt,.json,.ass,.ssa,.vtt';
-    function subtitleExt(f){return (f?.name?.trim().split('.').pop()||'').toLowerCase()}
-    el('subFile').addEventListener('change',()=>{const input=el('subFile'),f=input.files[0];loadedSub=null;if(!f){el('subStatus').textContent='尚未选择字幕';return}if(!subtitleExts.has(subtitleExt(f))){el('subStatus').textContent='不支持的文件：'+f.name+'，请选择六种字幕格式之一';input.value='';return}el('subStatus').textContent='已选 '+f.name+'，点击「加载视频和字幕」读取';});
-    el('subPickerCompat').onclick=()=>{const input=el('subFile');if(input.hasAttribute('accept')){input.removeAttribute('accept');el('subPickerCompat').textContent='开启文件筛选';el('loadStatus').textContent='已启用 iPhone 兼容选择；读取时仍只接受六种字幕扩展名'}else{input.setAttribute('accept',subtitleAccept);el('subPickerCompat').textContent='关闭筛选（iPhone 兼容）'}};
+    let pendingSubtitle=null;
+    function subtitleExt(f){return (f?.name?.trim().match(/\.([^.]+)$/)?.[1]||'').toLowerCase()}
+    function selectSubtitleFile(f,input){
+      if(!f)return false;
+      if(!subtitleExts.has(subtitleExt(f))){el('subStatus').textContent='不支持的文件：'+f.name+'，请选择 SRT / TXT / JSON / ASS / SSA / VTT';if(input)input.value='';return false}
+      pendingSubtitle=f;loadedSub=null;
+      if(input){const other=el(input.id==='subFile'?'subFileAny':'subFile');other.value=''}
+      el('subStatus').textContent='已选 '+f.name+' · '+f.size+' 字节；点击「加载视频和字幕」读取';return true
+    }
+    for(const id of ['subFile','subFileAny']){
+      const input=el(id);input.addEventListener('change',()=>{selectSubtitleFile(input.files[0],input)});
+    }
+    function pastedSubtitleExt(text){const t=text.replace(/^\uFEFF/,'').trim();if(/^\[(?:script info|events|v4\+? styles)\]/i.test(t))return 'ass';if(/^WEBVTT(?:\s|$)/i.test(t))return 'vtt';if(/^[\[{]/.test(t))return 'json';return 'srt'}
+    el('subPasteLoad').onclick=()=>{if(exportState)return;const text=el('subPaste').value;if(!text.trim()){el('subStatus').textContent='请先粘贴含时间轴的完整字幕';return}const ext=pastedSubtitleExt(text);const f=new File([text],'粘贴字幕.'+ext,{type:'text/plain'});if(selectSubtitleFile(f,null)){el('subFile').value='';el('subFileAny').value='';el('loadBoth').click()}};
     function parseSrtTime(s){const m=s.trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{2})[,.](\d{1,3})(?:\s|$)/);return m&&+m[2]<60&&+m[3]<60?+(m[1]||0)*3600+ +m[2]*60+ +m[3]+Number('0.'+m[4]):NaN}
     function validCue(c){return c&&Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.start>=0&&c.end>c.start&&typeof c.zh==='string'}
     function cleanTimedText(text){return text.replace(/<\/?(?:b|i|u|font|c|v|lang|ruby|rt)(?:[ .][^>]*)?>/gi,'').replace(/<\d{2}:\d{2}(?::\d{2})?\.\d{3}>/g,'').replace(/&(?:amp|lt|gt|nbsp|lrm|rlm);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&nbsp;':' ','&lrm;':'','&rlm;':''}[x]))}
@@ -811,7 +821,7 @@
       state.cues=cues.sort((a,b)=>a.start-b.start);selectCue(0,false);return {count:cues.length,note}
     }
     el('loadBoth').onclick=async()=>{
-      if(exportState)return;const f=el('videoFile').files[0],sub=el('subFile').files[0];if(!f&&!sub)return showToast('请选择视频或字幕');el('loadBoth').disabled=true;let method='已载入',videoError='',subError='',parsed=null;
+      if(exportState)return;const f=el('videoFile').files[0],sub=pendingSubtitle;if(!f&&!sub)return showToast('请选择视频或字幕');el('loadBoth').disabled=true;let method='已载入',videoError='',subError='',parsed=null;
       try{
         if(f&&(f!==loadedFile||!hasVideo)){try{method=await loadLocalVideo(f);loadedFile=f}catch(e){videoError=e.message}}
         if(sub&&sub!==loadedSub){try{el('subStatus').textContent='正在读取 '+sub.name;parsed=await loadSub(sub);loadedSub=sub;showZh=true;el('toggleZhBtn').textContent='隐藏中文';el('subStatus').textContent='已导入 '+sub.name+' · '+parsed.count+' 句 · '+parsed.note;

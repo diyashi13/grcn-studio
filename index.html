@@ -686,7 +686,7 @@ main{min-width:0;width:100%}
     function tick(){currentTime=videoEl.currentTime||0;if(!exportState)clipPlayback();currentTime=videoEl.currentTime||0;syncStageOverlay();clipCursor();if(!videoEl.paused&&!videoEl.ended)rafId=requestAnimationFrame(tick);else rafId=null;}
     videoEl.addEventListener("play",()=>{playing=true;el("playBtn").textContent="暂停";if(!rafId)rafId=requestAnimationFrame(tick)});
     for(const ev of ["pause","ended","seeked","timeupdate"])videoEl.addEventListener(ev,()=>{currentTime=videoEl.currentTime||0;syncStageOverlay();if(videoEl.paused||videoEl.ended){playing=false;el("playBtn").textContent="播放";}});
-    el("playBtn").onclick=async()=>{if(!hasVideo)return showToast("请先加载视频");if(exportState)return;if(joinedPlaying||joinedWorker||!videoEl.paused)return stopPlayback();if(clipModified())return playJoinedPreview();try{if(clipModified()){const t=videoEl.currentTime,next=clipList.find(c=>c.end>t);if(!next||videoEl.ended)clipSeek(clipList[0].start);else if(t<next.start)clipSeek(next.start)}else if(videoEl.ended)videoEl.currentTime=0;await videoEl.play()}catch(e){el("loadStatus").textContent="播放失败："+e.message;showToast("播放失败")}};
+    el("playBtn").onclick=async()=>{if(!hasVideo)return showToast("请先加载视频");if(exportState)return;if(joinedPlaying||joinedPending||!videoEl.paused)return stopPlayback();if(clipModified())return playJoinedPreview();try{if(clipModified()){const t=videoEl.currentTime,next=clipList.find(c=>c.end>t);if(!next||videoEl.ended)clipSeek(clipList[0].start);else if(t<next.start)clipSeek(next.start)}else if(videoEl.ended)videoEl.currentTime=0;await videoEl.play()}catch(e){el("loadStatus").textContent="播放失败："+e.message;showToast("播放失败")}};
 
     el("timeSlider").oninput = (e) => {
       if(exportState)return;
@@ -1427,7 +1427,7 @@ async function makePhoneMP4(source){
     },true);
     clipScroll.addEventListener('wheel',e=>{if(clipReady()&&(e.ctrlKey||e.metaKey)){e.preventDefault();clipZoomAt(clipPx/48*Math.exp(-e.deltaY*(e.deltaMode===1?.04:.005)),e.clientX-clipScroll.getBoundingClientRect().left);return}clipUserUntil=performance.now()+1000;clipScrollTarget=null;if(clipReady()&&Math.abs(e.deltaX)<Math.abs(e.deltaY)&&e.shiftKey){e.preventDefault();clipScroll.scrollLeft+=e.deltaY}},{passive:false});
     clipScroll.addEventListener('scroll',()=>{
-      if(!clipReady()||clipDrag)return;
+      if(!clipReady()||clipDrag||joinedPlaying)return;
       const x=clipScroll.scrollLeft;
       if(performance.now()>clipUserUntil&&!clipTap)return;
       if(clipScrollTarget!=null&&Math.abs(x-clipScrollTarget)<2&&performance.now()-clipScrollTargetAt<300)return;
@@ -1444,7 +1444,7 @@ async function makePhoneMP4(source){
     clipScroll.addEventListener('pointermove',e=>{
       if(!clipDrag){if(clipTap&&clipTap.id===e.pointerId&&clipReady()&&Math.abs(e.clientX-clipTap.x)>5){e.preventDefault();clipUserUntil=performance.now()+800;clipScrollTarget=null;clipScroll.scrollLeft=clipTap.scroll-(e.clientX-clipTap.x)}return}
       if(clipDrag.id!==e.pointerId||!clipReady())return;e.preventDefault();
-      if(clipDrag.cue!=null){const d=clipDrag,c=state.cues[d.cue],delta=(e.clientX-d.x)/d.px;if(!d.changed&&Math.abs(e.clientX-d.x)<5)return;const map=(t,side)=>{const f=clamp(clipFinalTime(t)+delta,0,clipTotal(clipList));if(side==='end'&&f>0)return Math.min(clipLength,clipSourceAt(Math.max(0,f-.000001)).time+.000001);return clipSourceAt(f).time};let a=d.initialStart,b=d.initialEnd;if(d.side==='start')a=clamp(map(a,'start'),0,b-.05);else if(d.side==='end')b=clamp(map(b,'end'),a+.05,clipLength);else{const total=clipTotal(clipList),len=d.finalEnd-d.finalStart,f=clamp(d.finalStart+delta,0,Math.max(0,total-len));a=clipSourceAt(f).time;b=Math.min(clipLength,clipSourceAt(Math.max(f,f+len-.000001)).time+.000001)}if(b-a<.049)return;c.start=clipRound(a);c.end=clipRound(b);d.changed=true;selectCue(d.cue,false);clipCaptionRender();clipSeek(d.side==="end"?c.end:c.start);return}
+      if(clipDrag.cue!=null){const d=clipDrag,c=state.cues[d.cue],delta=(e.clientX-d.x)/d.px;if(!d.changed&&Math.abs(e.clientX-d.x)<5)return;const map=(t,side)=>{const f=clamp(clipFinalTime(t)+delta,0,clipTotal(clipList));if(side==='end'&&f>0)return Math.min(clipLength,clipSourceAt(Math.max(0,f-.000001)).time+.000001);return clipSourceAt(f).time};let a=d.initialStart,b=d.initialEnd;if(d.side==='start')a=clamp(map(a,'start'),0,b-.05);else if(d.side==='end')b=clamp(map(b,'end'),a+.05,clipLength);else{const total=clipTotal(clipList),len=d.finalEnd-d.finalStart,f=clamp(d.finalStart+delta,0,Math.max(0,total-len));a=clipSourceAt(f).time;b=Math.min(clipLength,clipSourceAt(Math.max(f,f+len-.000001)).time+.000001)}if(b-a<.049)return;c.start=clipRound(a);c.end=clipRound(b);d.changed=true;selectCue(d.cue,false);clipCaptionRender();clipSeek(d.side==="end"?Math.max(c.start,c.end-.001):c.start);return}
       const c=clipSelected(),low=clipIdx?clipList[clipIdx-1].end:0,high=clipIdx+1<clipList.length?clipList[clipIdx+1].start:clipLength,t=clipDrag.initial+(e.clientX-clipDrag.x)/clipDrag.px,old=c[clipDrag.side];
       const start=clipDrag.side==='start'?clamp(t,low,c.end-clipMin):c.start,end=clipDrag.side==='end'?clamp(t,c.start+clipMin,high):c.end;
       if(clipSetBounds(start,end,false)&&Math.abs(clipSelected()[clipDrag.side]-old)>.00001){clipDrag.changed=true;clipSeek(clipSelected()[clipDrag.side])}
@@ -1464,26 +1464,27 @@ async function makePhoneMP4(source){
     clipScroll.addEventListener('gestureend',()=>{safariZoom=null});
     window.addEventListener('resize',()=>{if(!clipDrag&&Math.abs((el('clipScroll').clientWidth||300)-clipRenderedWidth)>1)clipRender()});
     // Preview source video skipping removed gaps. Actual export cuts decoded picture and audio, not screen recording.
-    let joinedVideo=null,joinedURL=null,joinedWorker=null,joinedPlaying=false,joinedRAF=0,joinedGeneration=0;
+    // Preview lifecycle: source-time editing, output-time playback, cancellable local render.
+    let joinedVideo=null,joinedURL=null,joinedWorker=null,joinedPlaying=false,joinedRAF=0,joinedGeneration=0,joinedPending=false,joinedReject=null,joinedTimer=0;
     function stopJoinedPreview(){
-      if(joinedWorker){joinedWorker.terminate();joinedWorker=null;joinedGeneration++;el('playBtn').textContent='播放'}
+      if(joinedPending){joinedPending=false;joinedGeneration++;clearTimeout(joinedTimer);if(joinedWorker){joinedWorker.terminate();joinedWorker=null}if(joinedReject){const reject=joinedReject;joinedReject=null;reject(Error('预览已取消'))}el('playBtn').textContent='播放'}
       if(!joinedPlaying)return;
-      joinedPlaying=false;cancelAnimationFrame(joinedRAF);joinedVideo.pause();const t=clipSourceAt(joinedVideo.currentTime).time;joinedVideo.style.display='none';videoEl.currentTime=t;currentTime=t;syncStageOverlay();
+      joinedPlaying=false;joinedGeneration++;cancelAnimationFrame(joinedRAF);joinedVideo.pause();const t=clipSourceAt(joinedVideo.currentTime).time;joinedVideo.style.display='none';videoEl.currentTime=t;currentTime=t;syncStageOverlay();
     }
     function clearJoinedPreview(){stopJoinedPreview();if(joinedVideo){joinedVideo.remove();joinedVideo=null}if(joinedURL){URL.revokeObjectURL(joinedURL);joinedURL=null}}
     async function playJoinedPreview(){
       if(!clipReady()||!clipList.length)return;
-      if(joinedWorker){stopJoinedPreview();return}
+      if(joinedPending){stopJoinedPreview();return}joinedPending=true;
       const f=clipFinalTime(currentTime),total=clipTotal(clipList),g=++joinedGeneration;
       try{
         if(!joinedURL){
           if(loadedFile.size>100*1024*1024||clipLength>180)throw Error('连续预览限100MB及3分钟素材');
           el('playBtn').textContent='准备预览…';el('clipStatus').textContent='正在本机准备连续预览，完成后切点无需跳转解码。';
-          const buffer=await new Promise((resolve,reject)=>{const w=joinedWorker=new Worker('grcn-clip-worker.js?v=482');w.onerror=e=>reject(Error(e.message||'预览引擎失败'));w.onmessage=({data:m})=>{if(m.type==='done')resolve(m.buffer);if(m.type==='error')reject(Error(m.message))};w.postMessage({file:loadedFile,clips:clipCopy(clipList)})});
+          const buffer=await new Promise((resolve,reject)=>{joinedReject=reject;const w=joinedWorker=new Worker('grcn-clip-worker.js?v=482');joinedTimer=setTimeout(()=>reject(Error('预览准备超时')),120000);w.onerror=e=>reject(Error(e.message||'预览引擎失败'));w.onmessage=({data:m})=>{if(g!==joinedGeneration)return;if(m.type==='status')el('clipStatus').textContent=m.message;if(m.type==='progress')el('playBtn').textContent='准备 '+Math.min(99,Math.round(m.seconds/total*100))+'%';if(m.type==='done')resolve(m.buffer);if(m.type==='error')reject(Error(m.message))};w.postMessage({file:loadedFile,clips:clipCopy(clipList)})});clearTimeout(joinedTimer);joinedReject=null;
           if(g!==joinedGeneration)return;joinedWorker.terminate();joinedWorker=null;joinedURL=URL.createObjectURL(new Blob([buffer],{type:'video/mp4'}));
         }
         if(!joinedVideo){joinedVideo=document.createElement('video');joinedVideo.playsInline=true;joinedVideo.preload='auto';joinedVideo.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:none';videoEl.after(joinedVideo);joinedVideo.src=joinedURL;await new Promise((ok,bad)=>{if(joinedVideo.readyState>=2)return ok();joinedVideo.addEventListener('loadeddata',ok,{once:true});joinedVideo.addEventListener('error',bad,{once:true})})}
-        if(g!==joinedGeneration)return;videoEl.pause();joinedVideo.currentTime=f>=total-.03?0:f;joinedVideo.style.display='block';joinedPlaying=true;await joinedVideo.play();el('playBtn').textContent='暂停';el('clipStatus').textContent='连续成片预览';
+        if(g!==joinedGeneration)return;joinedPending=false;videoEl.pause();joinedVideo.currentTime=f>=total-.03?0:f;joinedVideo.style.display='block';joinedPlaying=true;await joinedVideo.play();if(g!==joinedGeneration||!joinedPlaying)return;el('playBtn').textContent='暂停';el('clipStatus').textContent='连续成片预览';
         const frame=()=>{if(!joinedPlaying)return;const t=joinedVideo.currentTime;currentTime=clipSourceAt(t).time;syncStageOverlay();clipScrollTarget=t*clipPx;clipScrollTargetAt=performance.now();clipScroll.scrollLeft=clipScrollTarget;el('clipDuration').textContent='成片 '+t.toFixed(2)+' / '+total.toFixed(2)+'s';if(joinedVideo.ended){stopPlayback();return}joinedRAF=requestAnimationFrame(frame)};frame();
       }catch(e){if(g!==joinedGeneration)return;clearJoinedPreview();el('playBtn').textContent='播放';el('clipStatus').textContent='连续预览失败：'+(e.message||'浏览器解码失败')+'，请重试。'}
     }
@@ -1495,7 +1496,7 @@ async function makePhoneMP4(source){
       stopPlayback();videoEl.currentTime=clipList[clipList.length-1].end;el('clipStatus').textContent='成片预览结束。';
     }
     el('clipPreview').onclick=async()=>{
-      if(!clipReady()||!clipList.length)return;el('clipPreviewMode').checked=true;clipSeek(clipList[0].start);
+      if(!clipReady()||!clipList.length)return;el('clipPreviewMode').checked=true;clipSeek(clipList[0].start);if(clipModified())return playJoinedPreview();
       try{await videoEl.play()}catch(e){el('clipStatus').textContent='预览播放失败：'+e.message}
     };
     for(const event of ['seeked','timeupdate','loadedmetadata'])videoEl.addEventListener(event,()=>{if(!exportState)clipCursor()});

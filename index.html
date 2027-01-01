@@ -134,7 +134,7 @@
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.1</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.2</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
       <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择 SRT / JSON <input id="subFile" type="file"></label><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
@@ -327,7 +327,7 @@
         <!-- Action Bar -->
         <section class="space-y-2.5">
           <div class="flex flex-wrap items-center gap-2">
-            <button id="exportVideoBtn" class="px-4 py-2 rounded-xl bg-[#007a99] hover:bg-[#006680] text-white text-xs sm:text-sm font-semibold shadow-sm transition">直接导出视频</button>
+            <label style="display:block;font-size:13px;margin:8px 0">导出清晰度 <select id="exportQuality" style="max-width:100%"><option value="hd" selected>高清字幕（短边至少 1080 px）</option><option value="source">原视频尺寸 / 尽量原码率</option></select></label><p style="font-size:12px;color:var(--muted-foreground);margin:6px 0">固定输出 MOV（H.264 / AAC），保留源平均帧率。高清模式不会增加原画细节，但会以更高分辨率重新绘制字幕。</p><button id="exportVideoBtn" class="px-4 py-2 rounded-xl bg-[#007a99] hover:bg-[#006680] text-white text-xs sm:text-sm font-semibold shadow-sm transition">导出 MOV</button>
             <button id="saveJsonBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-semibold transition">保存修改稿</button>
             <button hidden id="copyStyleBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-medium transition">复制样式</button>
             <button id="exportAssBtn" class="px-3.5 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:opacity-85 text-xs sm:text-sm font-medium transition">导出 ASS</button>
@@ -850,6 +850,53 @@
     }
     function mediaInfo(bytes){const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),str=(p,n)=>String.fromCharCode(...bytes.subarray(p,p+n));const info={mp4:false,qt:false,avc:false,aac:false};function scan(a,z){for(let p=a;p+8<=z;){let n=d.getUint32(p),k=str(p+4,4),h=8;if(n===1){if(p+16>z)return;n=Number(d.getBigUint64(p+8));h=16}if(n===0)n=z-p;if(n<h||p+n>z)return;if(k==='ftyp'){info.mp4=true;info.qt=str(p+h,4)==='qt  '}if(['moov','trak','mdia','minf','stbl'].includes(k))scan(p+h,p+n);if(k==='stsd'){for(let q=p+h+8;q+8<=p+n;){const m=d.getUint32(q),t=str(q+4,4);if(m<8||q+m>p+n)break;if(t==='avc1'||t==='avc3')info.avc=true;if(t==='mp4a')info.aac=true;q+=m}}p+=n}}scan(0,bytes.length);return info}
 
+// Remux H.264/AAC recorder output to a self-contained, non-fragmented QuickTime movie.
+// No media re-encoding. Reject unsupported structures rather than mislabeling MP4.
+async function remuxQuickTime(blob){
+ const B=new Uint8Array(await blob.arrayBuffer()),D=new DataView(B.buffer),bad=m=>{throw Error('MOV 封装：'+m)},u=p=>D.getUint32(p),i=p=>D.getInt32(p),q=p=>u(p)*4294967296+u(p+4),tag=(p)=>String.fromCharCode(...B.subarray(p,p+4));
+ const str=s=>Uint8Array.from([...s].map(x=>x.charCodeAt(0))), U=(...a)=>{let b=new Uint8Array(a.length*4),d=new DataView(b.buffer);a.forEach((x,j)=>d.setUint32(j*4,x));return b}, cat=(...a)=>{let b=new Uint8Array(a.reduce((n,x)=>n+x.length,0)),p=0;for(const x of a){b.set(x,p);p+=x.length}return b}, atom=(k,...a)=>cat(U(8+a.reduce((n,x)=>n+x.length,0)),str(k),...a), full=(k,ver,...a)=>atom(k,U(ver<<24),...a);
+ const list=(a,z)=>{let out=[];for(let p=a;p+8<=z;){let n=u(p),h=8,k=tag(p+4);if(n===1){if(p+16>z)bad('无效原子');n=q(p+8);h=16}if(n===0)n=z-p;if(!Number.isSafeInteger(n)||n<h||p+n>z)bad('文件结构不完整');out.push({p,a:p+h,z:p+n,k});p+=n}return out}, kids=b=>list(b.a,b.z), get=(b,k)=>b&&kids(b).find(x=>x.k===k), raw=b=>B.slice(b.p,b.z), payload=b=>B.slice(b.a,b.z), need=(b,k)=>get(b,k)||bad('缺少 '+k), flags=b=>u(b.a)&0xffffff;
+ const top=list(0,B.length), moov=top.find(x=>x.k==='moov');if(!moov)bad('缺少 moov');const mvhd=need(moov,'mvhd'),mvScale=u(mvhd.a+(B[mvhd.a]===1?20:12));if(!mvScale)bad('无效时间基准');const ft=atom('ftyp',str('qt  '),U(0),str('qt  '));
+ const mdats=top.filter(x=>x.k==='mdat');if(!mdats.length)bad('无媒体数据');
+ const traks=kids(moov).filter(b=>b.k==='trak');if(!traks.length)bad('无轨道');
+ const tracks=traks.map(tr=>{const tk=need(tr,'tkhd'),md=need(tr,'mdia'),mh=need(md,'mdhd'),hd=need(md,'hdlr'),mi=need(md,'minf'),st=need(mi,'stbl'),sd=need(st,'stsd'),kind=tag(hd.a+8),id=u(tk.a+(B[tk.a]===1?20:12)),scale=u(mh.a+(B[mh.a]===1?20:12));if(!scale||!['vide','soun'].includes(kind)||u(sd.a+4)!==1||!(kind==='vide'?['avc1','avc3'].includes(tag(sd.a+12)):tag(sd.a+12)==='mp4a'))bad('仅支持单描述 H.264/AAC 轨道');return {tr,tk,md,mh,mi,st,sd,kind,id,scale,samples:[],base:null,end:null}});
+ const map=new Map(tracks.map(t=>[t.id,t])),frags=top.filter(x=>x.k==='moof');
+ const wrap=(b,replacements)=>atom(b.k,...kids(b).flatMap(c=>replacements.has(c.k)?(replacements.get(c.k)?[replacements.get(c.k)]:[]):[raw(c)]));
+ const durationBox=(b,dur,type)=>{const p=payload(b),dv=new DataView(p.buffer),v=p[0],off=type==='tkhd'?(v===1?28:20):(v===1?24:16);if(v===1){dv.setUint32(off,Math.floor(dur/4294967296));dv.setUint32(off+4,dur>>>0)}else{if(dur>0xffffffff)bad('时长超限');dv.setUint32(off,dur)}return atom(b.k,p)};
+ const ranges=mdats.map(m=>[m.a,m.z]);function checkRange(p,n){if(!Number.isSafeInteger(p)||!Number.isSafeInteger(n)||n<=0||!ranges.some(([a,z])=>p>=a&&p+n<=z))bad('样本数据不完整')}
+ if(!frags.length){ // Rebuild offsets and move media data into a new QuickTime container.
+   let off=ft.length;const mappings=mdats.map(m=>{const x={a:m.a,z:m.z,delta:off-m.p};off+=m.z-m.p;return x});
+   function rewriteOffsets(st){const co=get(st,'stco')||get(st,'co64');if(!co)bad('缺少数据索引');const wide=co.k==='co64',count=u(co.a+4),out=[];if(co.a+8+count*(wide?8:4)>co.z)bad('数据索引不完整');for(let j=0;j<count;j++){let p=co.a+8+j*(wide?8:4),old=wide?q(p):u(p),m=mappings.find(x=>old>=x.a&&old<x.z);if(!m)bad('索引超出媒体数据');let n=old+m.delta;if(n>0xffffffff)bad('文件过大');out.push(n)}return wrap(st,new Map([[co.k,full('stco',0,U(count,...out))]]))}
+   const rebuilt=new Map(tracks.map(t=>[t.tr.p,wrap(t.tr,new Map([['mdia',wrap(t.md,new Map([['minf',wrap(t.mi,new Map([['stbl',rewriteOffsets(t.st)]]))]]))]]))]));
+   const movie=atom('moov',...kids(moov).filter(x=>x.k!=='mvex').map(x=>rebuilt.get(x.p)||raw(x)));return new Blob([ft,...mdats.map(m=>blob.slice(m.p,m.z)),movie],{type:'video/quicktime'});
+ }
+ const mvex=get(moov,'mvex'),defaults=new Map();if(mvex)for(const b of kids(mvex).filter(x=>x.k==='trex'))defaults.set(u(b.a+4),{desc:u(b.a+8),dur:u(b.a+12),size:u(b.a+16),flags:u(b.a+20)});
+ for(const m of frags){let priorEnd=m.p;for(const traf of kids(m).filter(x=>x.k==='traf')){
+   const th=need(traf,'tfhd'),fl=flags(th),t=map.get(u(th.a+4));if(!t)bad('未知轨道');let p=th.a+8,base=fl&1?q(p):(fl&0x20000?m.p:priorEnd);if(fl&1)p+=8;const def={...defaults.get(t.id)};if(fl&2){def.desc=u(p);p+=4}if(fl&8){def.dur=u(p);p+=4}if(fl&16){def.size=u(p);p+=4}if(fl&32){def.flags=u(p);p+=4}if(p>th.z||def.desc>1)bad('不支持的轨道参数');
+   const td=get(traf,'tfdt'),dts=td?(B[td.a]===1?q(td.a+4):u(td.a+4)):(t.end??0);let clock=dts;if(t.base===null)t.base=dts;else if(t.end!==dts){let diff=dts-t.end;if(diff<0||diff>t.scale*.25||!t.samples.length)bad('片段时间轴不连续');t.samples[t.samples.length-1].dur+=diff}
+   let data=base;for(const run of kids(traf).filter(x=>x.k==='trun')){const f=flags(run),ver=B[run.a],count=u(run.a+4);let a=run.a+8,first=def.flags||0;if(f&1){data=base+i(a);a+=4}if(f&4){first=u(a);a+=4}if(count>10000000)bad('样本数异常');for(let j=0;j<count;j++){let dur=f&256?u(a):def.dur;if(f&256)a+=4;let size=f&512?u(a):def.size;if(f&512)a+=4;let sf=f&1024?u(a):(j===0?first:def.flags||0);if(f&1024)a+=4;let cto=f&2048?(ver===1?i(a):u(a)):0;if(f&2048)a+=4;if(a>run.z||!dur)bad('样本时间或大小缺失');checkRange(data,size);t.samples.push({p:data,size,dur,cto,sync:!(sf&0x10000)});data+=size;clock+=dur} }
+   t.end=clock;priorEnd=data;
+ }}
+ if(tracks.some(t=>!t.samples.length))bad('存在空轨道');
+ let items=tracks.flatMap(t=>t.samples).sort((a,b)=>a.p-b.p),pos=ft.length+8;for(const x of items){x.out=pos;pos+=x.size}if(pos>0xffffffff)bad('文件过大');
+ const rle=a=>{let out=[];for(const n of a){let last=out[out.length-1];if(last&&last[1]===n)last[0]++;else out.push([1,n])}return out};
+ const origin=Math.min(...tracks.map(t=>t.base/t.scale));let movieDur=0;
+ const rebuilt=tracks.map(t=>{
+  let ticks=0,minPts=Infinity,maxPts=0;for(const x of t.samples){minPts=Math.min(minPts,ticks+x.cto);maxPts=Math.max(maxPts,ticks+x.cto+x.dur);ticks+=x.dur}if(minPts<0){for(const x of t.samples)x.cto-=minPts;maxPts-=minPts;minPts=0}
+  const delay=Math.max(0,Math.round((t.base/t.scale-origin)*mvScale)),mediaTime=Math.max(0,minPts),duration=Math.round((Math.max(ticks,maxPts)-mediaTime)/t.scale*mvScale);movieDur=Math.max(movieDur,delay+duration);
+  const table=[raw(t.sd),full('stts',0,U(...[rle(t.samples.map(x=>x.dur)).length,...rle(t.samples.map(x=>x.dur)).flat()])),full('stsc',0,U(1,1,1,1)),full('stsz',0,U(0,t.samples.length,...t.samples.map(x=>x.size))),full('stco',0,U(t.samples.length,...t.samples.map(x=>x.out)))];
+  if(t.samples.some(x=>x.cto)){const rr=rle(t.samples.map(x=>x.cto));table.push(full('ctts',t.samples.some(x=>x.cto<0)?1:0,U(rr.length,...rr.flat())))}
+  if(t.kind==='vide'){const sync=t.samples.flatMap((x,j)=>x.sync?[j+1]:[]);if(!sync.length)bad('无关键帧');if(sync.length!==t.samples.length)table.push(full('stss',0,U(sync.length,...sync)))}
+  const mediaDur=Math.max(ticks,maxPts),st=atom('stbl',...table),mi=wrap(t.mi,new Map([['stbl',st]])),md=wrap(t.md,new Map([['mdhd',durationBox(t.mh,mediaDur,'mdhd')],['minf',mi]]));
+  const edits=delay?[delay,0xffffffff,0x10000,duration,mediaTime,0x10000]:[duration,mediaTime,0x10000],ed=atom('edts',full('elst',0,U(delay?2:1,...edits)));
+  return atom('trak',durationBox(t.tk,delay+duration,'tkhd'),ed,md,...kids(t.tr).filter(x=>!['tkhd','edts','mdia'].includes(x.k)).map(raw));
+ });
+ const movie=atom('moov',durationBox(mvhd,movieDur,'mvhd'),...rebuilt,...kids(moov).filter(x=>!['mvhd','trak','mvex','udta'].includes(x.k)).map(raw));
+ // Copy in original interleave order, coalescing adjacent byte ranges to reduce Blob part overhead.
+ const spans=[];for(const x of items){let last=spans[spans.length-1];if(last&&last[1]===x.p)last[1]+=x.size;else spans.push([x.p,x.p+x.size])}
+ return new Blob([ft,cat(U(pos-ft.length),str('mdat')),...spans.map(([a,z])=>blob.slice(a,z)),movie],{type:'video/quicktime'});
+}
+
     function lockExportControls(es){
       const keep=new Set(['cancelExportBtn']);es.controls=Array.from(document.querySelectorAll('button,input,textarea,select')).filter(x=>!keep.has(x.id)).map(x=>[x,x.disabled]);es.controls.forEach(([x])=>x.disabled=true)
     }
@@ -870,11 +917,13 @@
     el('exportVideoBtn').onclick=async()=>{
       if(exportState)return;if(!hasVideo)return showToast('请先加载视频');if(!state.cues.length||state.cues.some(c=>!validCue(c)))return showToast('请检查字幕及时间轴');
       const audio=sourceHasAudio!==false,mime=pickSupportedMime(audio);if(!mime){el('exportStatus').textContent='当前浏览器没有 H.264'+(audio?'/AAC':'')+' 编码能力，可保存修改稿';return}
-      if(!mime.includes('quicktime')&&!confirm('本浏览器不支持 MOV，是否导出 iPhone 兼容的 H.264 MP4？'))return;
       const fps=sourceStats?.fps>0&&sourceStats.fps<=240?sourceStats.fps:30;
-      const videoBps=sourceStats?.videoBps>0?sourceStats.videoBps:Math.max(500000,Math.round(state.canvasW*state.canvasH*fps*.12));
+      const hd=el('exportQuality').value==='hd',scale=hd?Math.max(1,1080/Math.min(state.canvasW,state.canvasH)):1;
+      const outW=Math.max(2,Math.round(state.canvasW*scale/2)*2),outH=Math.max(2,Math.round(state.canvasH*scale/2)*2);
+      const nativeBps=sourceStats?.videoBps>0?sourceStats.videoBps:Math.max(500000,Math.round(state.canvasW*state.canvasH*fps*.12));
+      const videoBps=hd?Math.max(nativeBps,Math.round(outW*outH*fps*.18)):nativeBps;
       const opts={mimeType:mime,videoBitsPerSecond:videoBps};if(audio&&sourceStats?.audioBps>0)opts.audioBitsPerSecond=sourceStats.audioBps;
-      const target=(sourceStats?.fps?'源平均 ':'估算 ')+Number(fps.toFixed(3))+' FPS / '+(videoBps/1000000).toFixed(2)+' Mbps'+(sourceStats?.videoBps?'（源视频轨码率）':'（估算码率）');
+      const target=outW+'×'+outH+' · '+(sourceStats?.fps?'源平均 ':'估算 ')+Number(fps.toFixed(3))+' FPS / '+(videoBps/1000000).toFixed(2)+' Mbps'+(hd?'（高清目标码率）':sourceStats?.videoBps?'（源视频轨码率）':'（估算码率）');
       const es={cancelled:false,finishing:false};exportState=es;lockExportControls(es);el('resultLink').hidden=true;el('exportProgressWrap').classList.remove('hidden');el('exportProgressBar').style.width='0%';el('exportProgressText').textContent='准备压制';el('exportStatus').textContent='目标：'+target;es.prepareTimer=setTimeout(()=>terminate(es,'初始化超时，请重试或保存修改稿'),20000);
       try{
         stopPlayback();videoEl.playbackRate=1;
@@ -883,31 +932,34 @@
         if(videoEl.currentTime>.001||videoEl.ended)await new Promise((resolve,reject)=>{const done=()=>{clearTimeout(timer);videoEl.removeEventListener('seeked',done);resolve()};const timer=setTimeout(()=>{videoEl.removeEventListener('seeked',done);reject(Error('定位超时'))},5000);videoEl.addEventListener('seeked',done);videoEl.currentTime=0});
         if(exportState!==es)return;
         if(videoEl.readyState<2)throw Error('视频首帧尚未解码，请先播放视频再导出');
-        const canvas=es.canvas=document.createElement('canvas');canvas.width=state.canvasW;canvas.height=state.canvasH;canvas.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(canvas);
-        const ctx=canvas.getContext('2d');if(!ctx||!canvas.captureStream)throw Error('浏览器不支持画布录制');
-        drawFrameToCanvas(ctx,canvas.width,canvas.height,0);es.stream=canvas.captureStream(fps);
+        const canvas=es.canvas=document.createElement('canvas');canvas.width=outW;canvas.height=outH;canvas.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';document.body.appendChild(canvas);
+        const ctx=canvas.getContext('2d',{alpha:false});if(!ctx||!canvas.captureStream)throw Error('浏览器不支持画布录制');ctx.setTransform(outW/state.canvasW,0,0,outH/state.canvasH,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        drawFrameToCanvas(ctx,state.canvasW,state.canvasH,0);es.stream=canvas.captureStream(fps);
         if(audio)audioDest.stream.getAudioTracks().forEach(t=>es.stream.addTrack(t.clone()));
         const rec=es.rec=new MediaRecorder(es.stream,opts),chunks=[];
         rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
         rec.onerror=e=>terminate(es,'编码失败：'+(e.error?.message||'未知错误'));
         rec.onstop=async()=>{
           if(exportState!==es||es.cancelled)return;clearTimeout(es.stopTimer);stopExportTimers(es);
-          es.stopTimer=setTimeout(()=>terminate(es,'成品检查超时，未提供未经检查的文件'),20000);
+          es.stopTimer=setTimeout(()=>terminate(es,'MOV 封装或检查超时，未提供未经检查的文件'),60000);
           try{
-            const blob=new Blob(chunks,{type:rec.mimeType||mime});if(!blob.size)throw Error('录制结果为空');
+            const recorded=new Blob(chunks,{type:rec.mimeType||mime});if(!recorded.size)throw Error('录制结果为空');
+            if(!es.finishing)throw Error('录制提前结束，未生成完整成品');
+            el('exportProgressText').textContent='正在生成 MOV 容器';el('exportStatus').textContent='正在本地重新封装 H.264/AAC，无二次转码';
+            const blob=await remuxQuickTime(recorded);if(exportState!==es)return;
             const boxes=await readMovie(blob);if(exportState!==es)return;
             if(!boxes.ftyp||!boxes.moov)throw Error('成品封装不完整');
             const info=mediaInfo(boxes.moov),qt=String.fromCharCode(...boxes.ftyp.subarray(8,12))==='qt  ';
-            if(!info.avc||(audio&&!info.aac)||(mime.includes('quicktime')&&!qt))throw Error('成品编码检查失败，不下载不兼容文件');
+            if(!info.avc||(audio&&!info.aac)||!qt)throw Error('成品编码检查失败，不下载不兼容文件');
             if(!es.finishing)throw Error('录制提前结束，未生成完整成品');
-            if(resultURL)URL.revokeObjectURL(resultURL);resultURL=URL.createObjectURL(blob);const a=el('resultLink');a.href=resultURL;a.download=state.projectName+'_GRCN.'+(qt?'mov':'mp4');a.textContent='保存 '+a.download;a.hidden=false;
+            if(resultURL)URL.revokeObjectURL(resultURL);resultURL=URL.createObjectURL(blob);const a=el('resultLink');a.href=resultURL;a.download=state.projectName+'_GRCN.mov';a.textContent='保存 '+a.download;a.hidden=false;
             const actual=trackStats(boxes.moov),actualLabel=fmtStats(actual);
-            el('exportStatus').textContent='已完成 · '+(blob.size/1048576).toFixed(2)+' MB · '+(actualLabel?'成品 '+actualLabel:'目标 '+target+'，成品实际参数未识别')+'。请点击保存并检查音画。';
+            el('exportStatus').textContent='MOV 已完成 · '+outW+'×'+outH+' · '+(blob.size/1048576).toFixed(2)+' MB · '+(actualLabel?'成品 '+actualLabel:'目标 '+target+'，成品实际参数未识别')+'。请点击保存并检查音画。';
           }catch(e){if(exportState===es)el('exportStatus').textContent=e.message}finally{if(exportState===es)finishExport(es)}
         };
         es.ended=()=>finalizeExport(es);es.failed=()=>terminate(es,'视频解码失败，已停止压制');es.paused=()=>{if(es.finishing||es.cancelled)return;if(videoEl.ended||videoEl.duration-videoEl.currentTime<=Math.max(.08,2/fps))finalizeExport(es)};
         videoEl.addEventListener('ended',es.ended);videoEl.addEventListener('error',es.failed);videoEl.addEventListener('pause',es.paused);
-        const draw=()=>{if(exportState!==es||es.finishing||rec.state!=='recording')return;try{const t=videoEl.currentTime;drawFrameToCanvas(ctx,canvas.width,canvas.height,t);const pct=Math.min(99,Math.floor(t/state.duration*100));el('exportProgressBar').style.width=pct+'%';el('exportProgressText').textContent='正在压制 '+pct+'%';if(videoEl.ended){finalizeExport(es);return}schedule()}catch(e){terminate(es,'画面绘制失败：'+e.message)}};
+        const draw=()=>{if(exportState!==es||es.finishing||rec.state!=='recording')return;try{const t=videoEl.currentTime;drawFrameToCanvas(ctx,state.canvasW,state.canvasH,t);const pct=Math.min(99,Math.floor(t/state.duration*100));el('exportProgressBar').style.width=pct+'%';el('exportProgressText').textContent='正在压制 '+pct+'%';if(videoEl.ended){finalizeExport(es);return}schedule()}catch(e){terminate(es,'画面绘制失败：'+e.message)}};
         const schedule=()=>{if(videoEl.requestVideoFrameCallback)es.frameId=videoEl.requestVideoFrameCallback(draw);else es.rafId=requestAnimationFrame(draw)};
         let lastT=0,lastMove=performance.now();rec.start(1000);
         es.watchdog=setInterval(()=>{if(exportState!==es||es.finishing)return;const t=videoEl.currentTime,now=performance.now();if(t>lastT+.001){lastT=t;lastMove=now}const remain=videoEl.duration-t;if(videoEl.ended||(remain<=Math.max(.08,2/fps)&&(videoEl.paused||now-lastMove>350))){finalizeExport(es);return}if(now-lastMove>10000)terminate(es,'视频播放停滞，已停止压制；请保持页面在前台并重试')},200);

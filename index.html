@@ -127,46 +127,6 @@
 
 
 #stage .wm-box,#spokenOverlay,#insceneOverlay .inscene-item{pointer-events:auto;touch-action:none;cursor:grab}#insceneOverlay{position:absolute;inset:0;max-width:none;width:100%;transform:none;pointer-events:none}#insceneOverlay .inscene-item{position:absolute;transform:translateX(-50%);max-width:94%;width:max-content;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;paint-order:stroke fill;line-height:1.18}#positionPanel{display:grid;gap:10px}#positionPanel .position-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#positionPanel input[type=range]{flex:1;min-width:100px}#positionPanel input[type=number]{width:76px}#positionPanel output{font-size:12px;min-width:40px}#positionPanel button{font-size:12px}#positionPanel label{font-size:13px}#positionPanel .note{font-size:12px;color:var(--muted-foreground)}#stage .dragging{outline:1px dashed #00d5ff}#stage video{touch-action:manipulation}#positionPanel [hidden]{display:none!important}
-
-/* Independent high-contrast timeline theme. */
-#clipPanel{position:static!important;grid-column:1/-1;grid-row:auto!important;background:#15191f!important;color:#f5f8fc!important;border-color:#39434e!important;overflow:hidden;gap:10px!important}
-#clipPanel>div:first-child{background:transparent;padding:0}
-#clipPanel h2,#clipPanel a{color:#9be4ff!important}
-#clipPanel p,#clipPanel label,#clipPanel #clipDuration,#clipPanel #clipSequence,#clipPanel #clipStatus{color:#d0dae5!important}
-#clipPanel button,#clipPanel select,#clipPanel input[type=number]{background:#303944!important;border:1px solid #667584!important;color:#fff!important;font-size:13px;min-height:36px}
-#clipPanel button:disabled{color:#c1c9d2!important;opacity:.48}
-#clipPanel #clipBuild{background:#006b94!important;border-color:#58bce4!important;color:white!important}
-#clipPanel #clipDelete:not(:disabled){background:#7d2934!important;border-color:#bd6970!important}
-#clipPanel input[type=checkbox]{accent-color:#00a3e4}
-#clipPanel #clipScroll{background:#1b2027;overflow-x:auto;overflow-y:hidden;padding:0;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:none}
-#clipPanel #clipContent{position:relative;display:block;box-sizing:content-box}
-#clipPanel #clipRuler,#clipPanel #clipTrack,#clipPanel #clipSubtitleTrack{position:relative;overflow:hidden;touch-action:none}
-#clipPanel #clipTrack{height:76px;background:#222a33}
-#clipPanel #clipSubtitleTrack{height:64px;background:#222a33;border-radius:5px;margin-top:5px}
-#clipPanel #clipRuler{height:25px;color:#d0dae5;font-size:10px}
-#clipPanel #clipTimelineShell{position:relative}
-#clipPanel #clipPlayhead{position:absolute;top:0;bottom:0;left:50%;width:2px;background:white;z-index:8;pointer-events:none;box-shadow:0 0 3px #000}
-#clipPanel .clip-tile{position:absolute;top:0;bottom:0;object-fit:cover;pointer-events:none}
-#clipPanel .clip-label{position:absolute;left:4px;top:3px;padding:2px 5px;background:#10151c;color:white;font-size:10px;border-radius:3px;pointer-events:none;white-space:nowrap;z-index:2}
-#clipPanel .clip-handle{position:absolute;top:0;bottom:0;width:min(16px,34%);background:#e2f6ff;color:#15242e;display:grid;place-items:center;touch-action:none;z-index:4;font-weight:800;cursor:ew-resize}
-#clipPanel .clip-caption{position:absolute;height:27px;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;padding:5px;font-size:11px;color:#fff;background:#145a73;border:1px solid #72cbe9}
-#clipPanel .clip-caption.inscene{background:#534368;border-color:#b8a7d5}
-#clipPanel .clip-caption.active{outline:2px solid white;z-index:3}
-#clipPanel .clip-caption.partial{border:1px dashed #ffda85}
-main>div>section,main>div>details,#importBox{color:#182336!important}
-main>div>section button,main>div>section input,main>div>section textarea,main>div>section select,#importBox input{color:#182336}
-main>div>section #exportVideoBtn,#loadBoth{color:white!important}
-main>div>section .text-\[\#0099bd\],main>div>section .text-\[\#008fb3\]{color:#00627b!important}
-main>div>section .text-\[var\(--muted-foreground\)\]{color:#46576a!important}
-@media(min-width:850px){main>#clipPanel{grid-row:2!important}main>div:last-child{grid-column:2;grid-row:1}main>section:first-child{grid-column:1;grid-row:1}}
-/* Prevent intrinsic filmstrip width from expanding the grid or page. */
-main{min-width:0;width:100%}
-#clipPanel{grid-template-columns:minmax(0,1fr)!important;width:100%;max-width:100%;min-width:0}
-#clipPanel>*{min-width:0;max-width:100%}
-#clipTimelineShell{width:100%;min-width:0;overflow:hidden}
-#clipScroll{display:block;width:100%;max-width:100%;min-width:0;contain:inline-size;overflow-anchor:none;direction:ltr}
-#clipContent{max-width:none!important;flex:none;overflow-anchor:none}
-#clipTrack,#clipRuler,#clipSubtitleTrack{max-width:none!important}
 </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 sm:p-5">
@@ -174,10 +134,10 @@ main{min-width:0;width:100%}
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.9.1 连续预览</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.8 字幕导入</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
-      <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><button type="button" id="clearVideoFile" style="color:#243447;background:#e5edf4">清除视频</button><label>选择字幕 <input id="subFile" type="file"></label><button type="button" id="clearSubFile" style="color:#243447;background:#e5edf4">清除字幕</button><p style="font-size:11px;color:#607186;margin:0">仅支持 SRT / TXT / JSON / ASS / SSA / VTT</p><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
+      <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择字幕 <input id="subFile" type="file"></label><p style="font-size:11px;color:#607186;margin:0">仅支持 SRT / TXT / JSON / ASS / SSA / VTT</p><p id="subStatus" style="font-size:12px;color:#607186;overflow-wrap:anywhere" role="status">尚未选择字幕</p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
     </header>
 
     <!-- Main Responsive Grid: Single column mobile (like reference screenshot), 2-col desktop -->
@@ -201,7 +161,7 @@ main{min-width:0;width:100%}
             <div id="insceneOverlay" class="drag-cue-inscene stage-overlay-text hidden" title="拖动画面文字调整位置"></div>
 
             <!-- Spoken Subtitle Bar (Cyan bar + bold outlined white text, Draggable Y) -->
-            <div id="spokenOverlay" class="drag-cue left-1/2 -translate-x-1/2 hidden" title="点击编辑文字，拖动调整字幕高度">
+            <div id="spokenOverlay" class="drag-cue left-1/2 -translate-x-1/2 hidden" title="上下拖动蓝条调整字幕高度">
               <div id="spokenBox" class="stage-overlay-text text-center"></div>
             </div>
           </div>
@@ -215,31 +175,8 @@ main{min-width:0;width:100%}
             <span id="timeReadout" class="font-mono tabular-nums text-xs sm:text-sm text-slate-200">0.00 / 0.00 s</span>
             <button id="toggleZhBtn" class="px-3.5 py-1.5 rounded-lg bg-[#1b2b3d] hover:bg-[#243850] border border-slate-600/50 text-xs font-semibold transition">隐藏中文</button>
           </div>
-          <p class="text-center text-xs text-slate-400">点击字幕编辑文字 · 拖动调整位置</p>
+          <p class="text-center text-xs text-slate-400">拖动蓝底字幕、嵌字和水印即可调整位置</p>
         </div>
-      </section>
-
-      <!-- Non-destructive source clip editor -->
-      <section id="clipPanel" class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3 shadow-sm" style="grid-column:1/-1;display:grid;gap:9px;min-width:0;grid-row:2">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="font-size:15px;font-weight:700;color:#007a99">基础剪辑 · GR 纯享版</h2><span id="clipDuration" style="font-size:12px;color:#526779">未载入视频</span></div>
-        <p style="font-size:12px">左右滑动胶片定位中间白线，轻点选中视频片段，拖白色手柄调整首尾。时间轴按成片顺序自动吸附拼接，字幕轨实时跟随。</p>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"><button id="clipSplit" type="button">✂ 分割</button><button id="clipDelete" type="button">删除选中</button><button id="clipUndo" type="button">↶ 撤销</button><button id="clipRedo" type="button">↷ 重做</button><button id="clipReset" type="button">重置剪辑</button><label style="font-size:12px">缩放 <input id="clipZoom" type="range" min="0.25" max="12" step="0.01" value="1" style="width:90px;vertical-align:middle" aria-label="时间轴缩放"><output id="clipZoomValue">1×</output></label></div>
-        <div id="clipTimelineShell">
-          <div id="clipScroll"><div id="clipContent">
-            <div id="clipRuler" aria-label="成片时间刻度"></div>
-            <div id="clipTrack" aria-label="视频缩略图轨道"></div>
-            <div id="clipSubtitleTrack" aria-label="与视频联动的字幕轨道"></div>
-          </div></div><div id="clipPlayhead" aria-hidden="true"></div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px"><span>视频胶片</span><span style="color:#9be4ff">■ 出声字幕</span><span style="color:#dfc8ff">■ 嵌字</span><span style="color:#ffe1a2">┄ 跨切点待核对</span></div>
-        <p id="clipThumbStatus" style="font-size:11px">导入视频后生成本机缩略图</p>
-        <p id="clipCaptionStatus" style="font-size:12px">可先导入原视频完整SRT，剪辑时自动联动。</p>
-        <button id="clipSaveSrt" type="button">保存剪辑后 SRT</button> <button id="clipDeleteCue" type="button" disabled>删除选中字幕</button>
-        <div id="clipSequence" style="font-size:12px;color:#526779;overflow-wrap:anywhere">剪辑后顺序：—</div>
-        <div style="display:none"><button id="clipBack" type="button">−0.1s</button><button id="clipForward" type="button">+0.1s</button><button id="clipPrev" type="button">上一片段</button><button id="clipNext" type="button">下一片段</button><label style="font-size:12px"><input type="checkbox" id="clipPreviewMode" checked> 播放成片（跳过已删除区间）</label><button id="clipPreview" type="button">连续预览保留片段</button></div>
-        <div style="display:none"><label>选中片段 <select id="clipSelect" style="max-width:160px"></select></label><label>起点 <input id="clipIn" type="number" min="0" step="0.001" style="width:85px"></label><label>终点 <input id="clipOut" type="number" min="0" step="0.001" style="width:85px"></label><button id="clipSetBounds" type="button">确认起止</button><button id="clipJumpIn" type="button">跳到起点</button><button id="clipJumpOut" type="button">跳到终点</button><button id="clipTrimIn" type="button">当前画面设为开头</button><button id="clipTrimOut" type="button">当前画面设为结尾</button></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button id="clipBuild" hidden type="button" style="background:#007a99;color:white;font-weight:700">生成剪辑 MP4</button><button id="clipCancel" type="button" hidden>取消生成</button><a id="clipSave" hidden style="font-weight:700;color:#007a99" download>保存纯享版 MP4</a><button id="clipApply" type="button" hidden>使用剪辑结果继续做字幕</button></div>
-        <progress id="clipProgress" max="100" value="0" hidden style="width:100%"></progress><p id="clipStatus" role="status" style="font-size:12px;color:#526779;overflow-wrap:anywhere">先导入视频。剪辑不修改原文件；生成时使用本机 FFmpeg WASM（首次需联网下载核心，无 AI）。当前测试版限100MB、3分钟、40个保留片段。</p>
       </section>
 
       <!-- Right Side Control Cards -->
@@ -555,21 +492,11 @@ main{min-width:0;width:100%}
       const text=hasVideo&&showZh?cueText('spoken',currentTime):'';spokenOverlay.classList.toggle('hidden',!text);spokenBox.textContent=text;const fs=s.fontSize*scale;spokenBox.style.fontSize=fs+'px';spokenBox.style.color='#fff';spokenBox.style.webkitTextStroke=(s.outlineWidth*scale*2)+'px #000';spokenBox.style.paintOrder='stroke fill';spokenBox.style.textShadow='none';spokenOverlay.style.bottom=s.marginV/state.canvasH*100+'%';spokenBox.style.backgroundColor=hexToRgba(s.bgColor,s.bgAlpha);spokenBox.style.padding=s.ybord*scale+'px '+s.xbord*scale+'px';
       const live=hasVideo&&showZh?liveInscene(currentTime):[];insceneOverlay.classList.toggle('hidden',!live.length);
       for(const [cue,node] of insNodes)if(!live.includes(cue)){node.remove();insNodes.delete(cue)}
-      for(const cue of live){let node=insNodes.get(cue);if(!node){node=document.createElement('div');node.className='inscene-item';insceneOverlay.append(node);insNodes.set(cue,node);bindDrag(node,(dx,dy)=>{cue.posX=clamp(ix(cue)+dx,state.canvasW*.03,state.canvasW*.97);cue.posY=clamp(iy(cue)+dy,0,state.canvasH*.97)},()=>selectCue(state.cues.indexOf(cue),false),()=>editStageCue([cue]))}node.textContent=cue.zh;node.style.left=ix(cue)/state.canvasW*100+'%';node.style.top=iy(cue)/state.canvasH*100+'%';node.style.fontSize=fs*.8+'px';node.style.color='#fff';node.style.webkitTextStroke=(s.outlineWidth*scale*.8*2)+'px #000';node.style.paintOrder='stroke fill';node.style.textShadow='none';}
-      const edited=!exportState&&clipModified(),shown=edited?clipFinalTime(currentTime):currentTime,total=edited?clipTotal(clipList):state.duration;el('timeReadout').textContent=`${shown.toFixed(2)} / ${total.toFixed(2)} s`;el('timeSlider').max=total;el('timeSlider').value=shown;updateSliderFill(el('timeSlider'));syncPositions();
+      for(const cue of live){let node=insNodes.get(cue);if(!node){node=document.createElement('div');node.className='inscene-item';insceneOverlay.append(node);insNodes.set(cue,node);bindDrag(node,(dx,dy)=>{cue.posX=clamp(ix(cue)+dx,state.canvasW*.03,state.canvasW*.97);cue.posY=clamp(iy(cue)+dy,0,state.canvasH*.97)},()=>selectCue(state.cues.indexOf(cue),false))}node.textContent=cue.zh;node.style.left=ix(cue)/state.canvasW*100+'%';node.style.top=iy(cue)/state.canvasH*100+'%';node.style.fontSize=fs*.8+'px';node.style.color='#fff';node.style.webkitTextStroke=(s.outlineWidth*scale*.8*2)+'px #000';node.style.paintOrder='stroke fill';node.style.textShadow='none';}
+      el('timeReadout').textContent=`${currentTime.toFixed(2)} / ${state.duration.toFixed(2)} s`;el('timeSlider').max=state.duration;el('timeSlider').value=currentTime;updateSliderFill(el('timeSlider'));syncPositions();
     }
-    function bindDrag(node,move,choose,tap){let x,y,ox,oy,moved=false,pid=null;node.addEventListener('pointerdown',e=>{if(!hasVideo||exportState)return;e.preventDefault();stopPlayback();if(choose)choose();pid=e.pointerId;ox=x=e.clientX;oy=y=e.clientY;moved=false;node.setPointerCapture(pid);node.classList.add('dragging')});node.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(!moved&&Math.hypot(e.clientX-ox,e.clientY-oy)<6)return;moved=true;const r=stage.getBoundingClientRect();move((e.clientX-x)*state.canvasW/r.width,(e.clientY-y)*state.canvasH/r.height);x=e.clientX;y=e.clientY;syncStageOverlay()});const done=e=>{if(e.pointerId===pid){pid=null;node.classList.remove('dragging');if(e.type==='pointerup'&&!moved&&tap)tap()}};node.addEventListener('pointerup',done);node.addEventListener('pointercancel',done);node.addEventListener('lostpointercapture',done)}
-    function editStageCue(cues){
-      if(!cues.length||clipBusy||exportState)return;
-      const d=document.createElement('dialog');d.style.cssText='width:min(90vw,440px);box-sizing:border-box;border:1px solid #c5d1df;border-radius:14px;padding:16px;background:#fff;color:#182336;';d.setAttribute('aria-label','编辑画面字幕');
-      const heading=document.createElement('h2');heading.textContent='编辑画面字幕';d.append(heading);
-      const pick=document.createElement('select');pick.style.cssText='width:100%;margin:12px 0;background:#edf2f6;color:#182336';cues.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+c.zh;pick.append(o)});pick.hidden=cues.length===1;d.append(pick);
-      const field=document.createElement('textarea');field.rows=4;field.style.cssText='width:100%;box-sizing:border-box;background:#f4f7fa;color:#182336;margin:12px 0;font-size:16px';d.append(field);
-      const drafts=cues.map(c=>c.zh);let idx=0;field.value=drafts[0];pick.onchange=()=>{drafts[idx]=field.value;idx=Number(pick.value);field.value=drafts[idx]};
-      const row=document.createElement('div');row.style.cssText='display:flex;justify-content:flex-end;gap:10px';const cancel=document.createElement('button'),save=document.createElement('button');cancel.textContent='取消';save.textContent='保存';save.style.cssText='background:#007da6;color:white;border-color:#007da6';row.append(cancel,save);d.append(row);
-      cancel.onclick=()=>d.close();save.onclick=()=>{drafts[idx]=field.value;if(cues.some((c,i)=>c.zh!==drafts[i])){if(clipReady())clipRecord(clipSnapshot());cues.forEach((c,i)=>{c.zh=drafts[i]});selectCue(state.cues.indexOf(cues[idx]),false);clipRender()}d.close()};d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();field.focus();
-    }
-    bindDrag(spokenOverlay,(_,dy)=>state.style.marginV=clamp(state.style.marginV-dy,0,state.canvasH*.9),null,()=>editStageCue(state.cues.filter(c=>c.type==='spoken'&&currentTime>=c.start&&currentTime<c.end&&c.zh.trim())));bindDrag(wmOverlay,(dx,dy)=>{state.wm.xPx+=dx;state.wm.yPx+=dy;clampWm()});
+    function bindDrag(node,move,choose){let x,y,pid=null;node.addEventListener('pointerdown',e=>{if(!hasVideo||exportState)return;e.preventDefault();stopPlayback();if(choose)choose();pid=e.pointerId;x=e.clientX;y=e.clientY;node.setPointerCapture(pid);node.classList.add('dragging')});node.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const r=stage.getBoundingClientRect();move((e.clientX-x)*state.canvasW/r.width,(e.clientY-y)*state.canvasH/r.height);x=e.clientX;y=e.clientY;syncStageOverlay()});const done=e=>{if(e.pointerId===pid){pid=null;node.classList.remove('dragging')}};node.addEventListener('pointerup',done);node.addEventListener('pointercancel',done);node.addEventListener('lostpointercapture',done)}
+    bindDrag(spokenOverlay,(_,dy)=>state.style.marginV=clamp(state.style.marginV-dy,0,state.canvasH*.9));bindDrag(wmOverlay,(dx,dy)=>{state.wm.xPx+=dx;state.wm.yPx+=dy;clampWm()});
     el('spokenHeight').oninput=e=>{state.style.marginV=state.canvasH*Number(e.target.value)/100;syncStageOverlay()};
     for(const [id,k,dim] of [['insX','posX','canvasW'],['insY','posY','canvasH']])el(id).onchange=e=>{const c=state.cues[activeIdx];if(c?.type==='inscene'){c[k]=state[dim]*clamp(Number(e.target.value)||0,id==='insX'?3:0,97)/100;setTime(c.start+Math.min(.05,(c.end-c.start)/2));syncStageOverlay()}};
     for(const [id,k,dim] of [['waterX','xPx','canvasW'],['waterY','yPx','canvasH']])el(id).onchange=e=>{state.wm[k]=state[dim]*(Number(e.target.value)||0)/100;clampWm();syncStageOverlay()};
@@ -622,7 +549,6 @@ main{min-width:0;width:100%}
       list.querySelectorAll("button").forEach((b) => {
         b.onclick = () => selectCue(parseInt(b.dataset.idx, 10), true);
       });
-      if(window.grcnClipCaptionRefresh)window.grcnClipCaptionRefresh();
     }
 
     function syncInputsFromState() {
@@ -682,16 +608,16 @@ main{min-width:0;width:100%}
     }
 
     // Native video is the only clock; no simulated playback.
-    function stopPlayback(){stopJoinedPreview();videoEl.pause();playing=false;el("playBtn").textContent="播放";if(rafId)cancelAnimationFrame(rafId);rafId=null;}
-    function tick(){currentTime=videoEl.currentTime||0;if(!exportState)clipPlayback();currentTime=videoEl.currentTime||0;syncStageOverlay();clipCursor();if(!videoEl.paused&&!videoEl.ended)rafId=requestAnimationFrame(tick);else rafId=null;}
+    function stopPlayback(){videoEl.pause();playing=false;el("playBtn").textContent="播放";if(rafId)cancelAnimationFrame(rafId);rafId=null;}
+    function tick(){currentTime=videoEl.currentTime||0;syncStageOverlay();if(!videoEl.paused&&!videoEl.ended)rafId=requestAnimationFrame(tick);else rafId=null;}
     videoEl.addEventListener("play",()=>{playing=true;el("playBtn").textContent="暂停";if(!rafId)rafId=requestAnimationFrame(tick)});
     for(const ev of ["pause","ended","seeked","timeupdate"])videoEl.addEventListener(ev,()=>{currentTime=videoEl.currentTime||0;syncStageOverlay();if(videoEl.paused||videoEl.ended){playing=false;el("playBtn").textContent="播放";}});
-    el("playBtn").onclick=async()=>{if(!hasVideo)return showToast("请先加载视频");if(exportState)return;if(joinedPlaying||joinedPending||!videoEl.paused)return stopPlayback();if(clipModified())return playJoinedPreview();try{if(clipModified()){const t=videoEl.currentTime,next=clipList.find(c=>c.end>t);if(!next||videoEl.ended)clipSeek(clipList[0].start);else if(t<next.start)clipSeek(next.start)}else if(videoEl.ended)videoEl.currentTime=0;await videoEl.play()}catch(e){el("loadStatus").textContent="播放失败："+e.message;showToast("播放失败")}};
+    el("playBtn").onclick=async()=>{if(!hasVideo)return showToast("请先加载视频");if(exportState)return;if(!videoEl.paused)return stopPlayback();try{if(videoEl.ended)videoEl.currentTime=0;await videoEl.play()}catch(e){el("loadStatus").textContent="播放失败："+e.message;showToast("播放失败")}};
 
     el("timeSlider").oninput = (e) => {
       if(exportState)return;
       stopPlayback();
-      if(clipModified())clipSeek(clipSourceAt(parseFloat(e.target.value)).time);else setTime(parseFloat(e.target.value));
+      setTime(parseFloat(e.target.value));
     };
 
     el("toggleZhBtn").onclick = () => {
@@ -898,20 +824,15 @@ main{min-width:0;width:100%}
       if(margin!==null)state.style.marginV=margin;if(wmX!==null)state.wm.xPx=wmX;if(wmY!==null)state.wm.yPx=wmY;clampWm();
       state.cues=cues.sort((a,b)=>a.start-b.start);selectCue(0,false);return {count:cues.length,note}
     }
-    let importBusy=false;
-    function clearImportedSub(){pendingSubtitle=null;loadedSub=null;subInput.value='';state.cues=[];selectCue(0,false);clipRender();el('subStatus').textContent='尚未选择字幕'}
-    function clearImportedVideo(){stopPlayback();hasVideo=false;loadedFile=null;sourceHasAudio=null;sourceStats=null;state.duration=0;currentTime=0;videoEl.removeAttribute('src');videoEl.load();if(objectURL)URL.revokeObjectURL(objectURL);objectURL=null;el('videoFile').value='';videoEl.classList.add('hidden');el('emptyStage').classList.remove('hidden');clipClear();el('clipStatus').textContent='请先加载视频';syncStageOverlay()}
-    el('clearSubFile').onclick=()=>{if(importBusy||exportState||clipBusy)return;clearImportedSub();el('loadStatus').textContent=hasVideo?'视频保留 · 字幕已清除':'字幕已清除'};
-    el('clearVideoFile').onclick=()=>{if(importBusy||exportState||clipBusy)return;clearImportedVideo();el('loadStatus').textContent='视频已清除 · '+state.cues.length+' 句字幕保留'};
     el('loadBoth').onclick=async()=>{
-      if(importBusy||exportState||clipBusy)return;const f=el('videoFile').files[0];let sub=pendingSubtitle;if(!f&&!sub)return showToast('请选择视频或字幕');importBusy=true;el('loadBoth').disabled=true;el('clearVideoFile').disabled=true;el('clearSubFile').disabled=true;let method='已载入',videoError='',subError='',parsed=null;
+      if(exportState)return;const f=el('videoFile').files[0],sub=pendingSubtitle;if(!f&&!sub)return showToast('请选择视频或字幕');el('loadBoth').disabled=true;let method='已载入',videoError='',subError='',parsed=null;
       try{
-        if(f&&(f!==loadedFile||!hasVideo)){if(loadedFile&&f!==loadedFile){const next=sub&&sub!==loadedSub?sub:null;clearImportedSub();sub=next;pendingSubtitle=next;}try{method=await loadLocalVideo(f);loadedFile=f;clipInit()}catch(e){videoError=e.message;clipClear()}}
+        if(f&&(f!==loadedFile||!hasVideo)){try{method=await loadLocalVideo(f);loadedFile=f}catch(e){videoError=e.message}}
         if(sub&&sub!==loadedSub){try{el('subStatus').textContent='正在读取 '+sub.name;parsed=await loadSub(sub);loadedSub=sub;showZh=true;el('toggleZhBtn').textContent='隐藏中文';el('subStatus').textContent='已导入 '+sub.name+' · '+parsed.count+' 句 · '+parsed.note;
           if(hasVideo){stopPlayback();const idx=state.cues.findIndex(c=>c.start<state.duration&&c.end>0&&c.zh.trim());if(idx>=0){selectCue(idx,true);syncStageOverlay()}else el('subStatus').textContent+=' · 时间轴超出视频范围，请检查时间或素材'}else selectCue(0,false)
         }catch(e){subError=e.message;el('subStatus').textContent='字幕读取失败：'+sub.name+' · '+subError}}
         el('loadStatus').textContent=(videoError?'视频加载失败：'+videoError:hasVideo?'已加载 '+state.canvasW+'×'+state.canvasH+' / '+state.duration.toFixed(2)+'秒 · '+method:'尚未载入视频')+' · '+(subError?'本次字幕读取失败（原字幕未替换）':state.cues.length+' 句字幕');
-      }finally{importBusy=false;el('loadBoth').disabled=false;el('clearVideoFile').disabled=false;el('clearSubFile').disabled=false}
+      }finally{el('loadBoth').disabled=false}
     };
     videoEl.addEventListener('error',()=>{if(hasVideo){hasVideo=false;syncStageOverlay();el('loadStatus').textContent='播放失败：'+(videoEl.error?.message||videoEl.error?.code)}});
 
@@ -990,8 +911,7 @@ main{min-width:0;width:100%}
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"
       ];
-      const spoken=state.cues.filter(c=>c.type!=="inscene"&&c.zh.trim()),bounds=[...new Set(spoken.flatMap(c=>[c.start,c.end]))].sort((a,b)=>a-b),assCues=state.cues.filter(c=>c.type==="inscene");for(let i=0;i<bounds.length-1;i++){const start=bounds[i],end=bounds[i+1],zh=spoken.filter(c=>c.start<=start&&c.end>start).map(c=>c.zh).join("\n");if(zh)assCues.push({start,end,zh,type:"spoken"})}
-      for (const c of assCues) {
+      for (const c of state.cues) {
         const st = fmtAss(c.start), en = fmtAss(c.end), txt = (c.zh || "").trim().replace(/\r?\n/g,"\\N");
         if (!txt) continue;
         if (c.type === "inscene") {
@@ -1155,7 +1075,7 @@ async function makePhoneMP4(source){
     }
     el('cancelExportBtn').onclick=()=>{if(exportState)terminate(exportState,'已取消导出')};
     el('exportVideoBtn').onclick=async()=>{
-      if(exportState||clipBusy)return;if(!hasVideo)return showToast('请先加载视频');if(clipModified()){clipAutoExport=true;el('clipBuild').click();if(!clipBusy)clipAutoExport=false;return}if(state.cues.some(c=>!validCue(c)))return showToast('请检查字幕及时间轴');
+      if(exportState)return;if(!hasVideo)return showToast('请先加载视频');if(!state.cues.length||state.cues.some(c=>!validCue(c)))return showToast('请检查字幕及时间轴');
       const mime=pickSupportedMime(false);if(!mime){el('exportStatus').textContent='当前浏览器没有 H.264 画面编码能力，可保存修改稿';return}
       const fps=sourceStats?.fps>0&&sourceStats.fps<=240?sourceStats.fps:30;
       const hd=el('exportQuality').value==='hd',scale=hd?Math.max(1,1080/Math.min(state.canvasW,state.canvasH)):1;
@@ -1218,370 +1138,20 @@ async function makePhoneMP4(source){
 
     el('shareResult').onclick=async()=>{if(!resultFile)return;try{await navigator.share({files:[resultFile]})}catch(e){if(e.name!=='AbortError')el('exportStatus').textContent='系统分享失败，请使用下载链接：'+e.message}};
     el('resultPreview').addEventListener('error',()=>{el('exportStatus').textContent='成品浏览器预览失败：'+(el('resultPreview').error?.message||el('resultPreview').error?.code||'未知错误')});
-    // Independent non-destructive clip timeline. Subtitle times remain source-relative until an edited MP4 is applied.
-    let clipAutoExport=false;let clipList=[],clipIdx=0,clipSource=null,clipLength=0,clipUndoStack=[],clipRedoStack=[],clipJob=null,clipBusy=false,clipOutput=null,clipURL=null,clipDrag=null;
-    let clipPx=48,clipThumbs=[],clipThumbJob=null,clipScrollRAF=0,clipScrollTarget=null,clipScrollTargetAt=0,clipTap=null,clipRenderedWidth=0,clipScrubUntil=0,clipUserUntil=0;
-    const clipMin=.05,clipRound=t=>Math.round(t*1000)/1000;
-    function clipCopy(cs){return cs.map(c=>({start:c.start,end:c.end}))}
-    function clipTotal(cs){return cs.reduce((n,c)=>n+c.end-c.start,0)}
-    function clipModified(){return clipSource===loadedFile&&clipLength>0&&(clipList.length!==1||Math.abs(clipList[0].start)>.0001||Math.abs(clipList[0].end-clipLength)>.0001)}
-    function clipInvalidate(){clearJoinedPreview();
-      clipOutput=null;if(clipURL)URL.revokeObjectURL(clipURL);clipURL=null;
-      el('clipSave').hidden=true;el('clipSave').removeAttribute('href');el('clipApply').hidden=true;
-    }
-    function clipClear(){clipInvalidate();clipList=[];clipLength=0;clipSource=null;clipUndoStack=[];clipRedoStack=[];clipIdx=0;el('clipPreviewMode').checked=true;clipThumbClear();clipRender()}
-    function clipInit(){
-      clipInvalidate();clipSource=loadedFile;clipLength=state.duration;clipList=[{start:0,end:clipLength}];clipIdx=0;clipUndoStack=[];clipRedoStack=[];
-      el('clipPreviewMode').checked=true;clipThumbClear();clipScrubUntil=0;clipUserUntil=0;clipRender();clipSeek(0);clipLoadThumbs(loadedFile);
-      el('clipStatus').textContent='滑动胶片定位白线，点击分割；选中不要的区间后删除。字幕轨会实时跟随，原文件不变。';
-    }
-    function clipSnapshot(){return {list:clipCopy(clipList),idx:clipIdx,cues:state.cues.map(c=>({...c})),active:activeIdx}}
-    function clipRecord(before){clipUndoStack.push(before);if(clipUndoStack.length>100)clipUndoStack.shift();clipRedoStack=[];clipInvalidate()}
-    function clipRestore(snap){clipList=clipCopy(snap.list);clipIdx=clamp(snap.idx,0,Math.max(0,clipList.length-1));if(snap.cues){state.cues=snap.cues.map(c=>({...c}));selectCue(snap.active||0,false)}clipInvalidate();clipRender()}
-    function clipReady(){return !clipBusy&&!exportState&&hasVideo&&clipSource===loadedFile&&clipLength>0}
-    function clipSelected(){return clipList[clipIdx]}
-    function clipSourceTime(){return clipRound(clamp(Number(videoEl.currentTime)||0,0,clipLength))}
-    function clipSeek(t){
-      if(!clipReady()||!Number.isFinite(t))return;
-      stopPlayback();const p=clamp(t,0,clipLength);clipScrubUntil=0;
-      // Use direct media seek, including small increments ignored by the normal slider threshold.
-      if(Math.abs(videoEl.currentTime-p)>.0001)videoEl.currentTime=p;
-      currentTime=p;syncStageOverlay();clipCursor();
-    }
-    function clipFinalTime(t){return clipList.reduce((n,c)=>n+Math.max(0,Math.min(c.end,t)-c.start),0)}
-    function clipSourceAt(t,clips=clipList){
-      let offset=0;for(let i=0;i<clips.length;i++){const c=clips[i],len=c.end-c.start;if(t<offset+len-.000001||i===clips.length-1)return {time:Math.max(c.start,Math.min(c.end,c.start+t-offset)),idx:i};offset+=len}return {time:0,idx:0};
-    }
-    function clipCursor(){if(joinedPlaying)return;
-      if(!clipLength)return;
-      const t=clamp(videoEl.currentTime||0,0,clipLength),f=clipFinalTime(t),total=clipTotal(clipList),scroll=el('clipScroll');
-      if(!clipDrag&&performance.now()>clipScrubUntil&&Math.abs(scroll.scrollLeft-f*clipPx)>1.5){clipScrollTarget=f*clipPx;clipScrollTargetAt=performance.now();scroll.scrollLeft=clipScrollTarget}
-      el('clipDuration').textContent='成片 '+f.toFixed(2)+' / '+total.toFixed(2)+'s';
-    }
-    function clipThumbClear(){
-      if(clipThumbJob){const j=clipThumbJob;j.cancelled=true;j.video.pause();j.video.removeAttribute('src');j.video.load();URL.revokeObjectURL(j.url);clipThumbJob=null}
-      clipThumbs=[];el('clipThumbStatus').textContent='导入视频后生成本机缩略图';
-    }
-    function clipThumbSeek(v,t,job){
-      return new Promise((resolve,reject)=>{
-        if(job.cancelled)return reject(Error('cancelled'));
-        let timer,settled=false;const clean=()=>{clearTimeout(timer);v.removeEventListener('seeked',ok);v.removeEventListener('error',bad)};
-        const done=e=>{if(settled)return;settled=true;clean();e?reject(e):resolve()};
-        const ok=()=>done(),bad=()=>done(Error('缩略图定位失败'));
-        if(!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-t)<.005){done();return}
-        v.addEventListener('seeked',ok,{once:true});v.addEventListener('error',bad,{once:true});timer=setTimeout(()=>done(Error('缩略图定位超时')),5000);
-        try{v.currentTime=t}catch(e){done(e)}
-      });
-    }
-    async function clipLoadThumbs(file){
-      if(!file||!clipLength)return;const v=document.createElement('video'),url=URL.createObjectURL(file),job={video:v,url,cancelled:false};
-      clipThumbJob=job;v.muted=true;v.playsInline=true;v.preload='auto';
-      const count=Math.max(1,Math.min(120,Math.ceil(clipLength/.75))),duration=clipLength;
-      el('clipThumbStatus').textContent='正在读取视频缩略图…';
-      try{
-        await new Promise((resolve,reject)=>{let timer;v.onloadeddata=()=>{clearTimeout(timer);resolve()};v.onerror=()=>{clearTimeout(timer);reject(Error('缩略图解码失败'))};timer=setTimeout(()=>reject(Error('缩略图初始化超时')),10000);v.src=url;v.load()});
-        const canvas=document.createElement('canvas');canvas.width=112;canvas.height=84;const ctx=canvas.getContext('2d');
-        for(let i=0;i<count;i++){
-          while((clipBusy||exportState)&&!job.cancelled)await new Promise(r=>setTimeout(r,300));
-          if(job.cancelled||clipThumbJob!==job)break;
-          const t=Math.min(Math.max(0,duration-.02),i*duration/count);
-          await clipThumbSeek(v,t,job);if(job.cancelled||clipThumbJob!==job)break;
-          const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)continue;
-          const scale=Math.max(canvas.width/vw,canvas.height/vh),w=vw*scale,h=vh*scale;
-          ctx.fillStyle='#14191e';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(v,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
-          clipThumbs.push({time:t,url:canvas.toDataURL('image/jpeg',.68)});
-          if((i%4===0||i===count-1)&&!clipDrag){clipPaintThumbs();el('clipThumbStatus').textContent='缩略图 '+(i+1)+' / '+count+' 张（用于定位，精确切点以预览为准）'}
-        }
-      }catch(e){if(!job.cancelled&&clipThumbJob===job)el('clipThumbStatus').textContent='缩略图读取失败：'+e.message+'；仍可通过视频预览定位。'}
-      finally{if(clipThumbJob===job){v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(url);clipThumbJob=null}}
-    }
-    function clipPaintThumbs(){
-      if(!clipThumbs.length)return;
-      for(const block of el('clipTrack').querySelectorAll('[data-clip]:not([data-trim])')){
-        const c=clipList[Number(block.dataset.clip)];if(!c)continue;
-        block.querySelectorAll('.clip-tile').forEach(n=>n.remove());
-        const len=c.end-c.start,n=Math.min(180,Math.max(1,Math.ceil(len*clipPx/68))),available=clipThumbs.filter(x=>x.time>=c.start&&x.time<c.end);if(!available.length){const label=block.querySelector('.clip-label');if(label)label.textContent+=' · 待取帧';continue;}
-        for(let j=0;j<n;j++){
-          const t=c.start+(j+.5)*len/n,thumb=available.reduce((best,x)=>Math.abs(x.time-t)<Math.abs(best.time-t)?x:best,available[0]);
-          const img=document.createElement('img');img.className='clip-tile';img.alt='';img.draggable=false;img.src=thumb.url;
-          Object.assign(img.style,{left:100*j/n+'%',width:100/n+'%',height:'100%'});block.insertBefore(img,block.firstChild)
-        }
-      }
-    }
-    function clipMapped(cues,clips,duration){
-      let offset=0;const items=[],lastByIndex=new Map();
-      for(const seg of clips){
-        for(let i=0;i<cues.length;i++){const c=cues[i],a=Math.max(c.start,seg.start),b=Math.min(c.end,seg.end);if(!(b>a))continue;
-          const start=Math.max(0,clipRound(offset+a-seg.start)),end=Math.min(duration,clipRound(offset+b-seg.start));if(!(end>start))continue;
-          const cut=a>c.start+.0001||b<c.end-.0001,prior=lastByIndex.get(i);
-          if(prior&&Math.abs(prior.end-start)<.0011&&Math.abs(prior.sourceEnd-a)<.0011){prior.end=end;prior.sourceEnd=b;prior.partial=prior.sourceStart>c.start+.0001||b<c.end-.0001;continue}
-          const item={index:i,start,end,sourceStart:a,sourceEnd:b,partial:cut,cue:c};items.push(item);lastByIndex.set(i,item);
-        }offset+=seg.end-seg.start;
-      }items.sort((a,b)=>a.start-b.start||a.index-b.index);return {items,partial:items.filter(x=>x.partial).length};
-    }
-    function clipCaptionRender(){
-      const track=el('clipSubtitleTrack');if(!track)return;track.replaceChildren();
-      const total=clipTotal(clipList),{items,partial}=clipMapped(state.cues,clipList,total);
-      if(!items.length){const empty=document.createElement('span');empty.textContent=state.cues.length?'保留区间暂无字幕':'导入完整 SRT 后显示同步字幕轨';Object.assign(empty.style,{display:'block',color:'#c4cfdb',padding:'9px',fontSize:'12px',whiteSpace:'nowrap'});track.append(empty)}
-      const lanes=[];for(const item of items){
-        let lane=lanes.findIndex(end=>end<=item.start+.000001);if(lane<0)lane=lanes.length;lanes[lane]=item.end;
-        const c=item.cue,node=document.createElement('div');node.className='clip-caption'+(c.type==='inscene'?' inscene':'')+(item.index===activeIdx?' active':'')+(item.partial?' partial':'');
-        node.dataset.cue=String(item.index);node.dataset.source=String(item.sourceStart);node.textContent=c.zh||c.en||'空字幕';node.title=item.start.toFixed(3)+'–'+item.end.toFixed(3)+'s · '+node.textContent;
-        node.setAttribute('role','button');node.tabIndex=0;
-        Object.assign(node.style,{left:item.start*clipPx+'px',width:Math.max(2,(item.end-item.start)*clipPx)+'px',top:(2+lane*31)+'px'});
-        if(item.index===activeIdx){for(const side of ['start','end']){const h=document.createElement('span');h.className='clip-handle';h.dataset.cueTrim=side;h.style[side==='start'?'left':'right']='0';h.textContent='Ⅱ';node.append(h)}node.style.paddingInline='17px'}
-        node.addEventListener('keydown',e=>{if(e.key==='Enter'&&clipReady()){selectCue(item.index,false);clipSeek(item.sourceStart+.001)}});track.append(node);
-      }
-      track.style.height=Math.max(34,lanes.length*31+4)+'px';el('clipDeleteCue').disabled=!clipReady()||!state.cues[activeIdx];
-      el('clipCaptionStatus').textContent='原字幕 '+state.cues.length+' 条 → 成片 '+items.length+' 条'+(partial?' · '+partial+' 条跨切点字幕需复核':'')+'。点击选中，拖动中间移动，拖动两端调整时长；重叠字幕同时显示。';
-      el('clipSaveSrt').disabled=!clipReady()||!items.some(x=>x.cue.zh&&x.cue.zh.trim());
-    }
-    function clipRender(){
-      const track=el('clipTrack'),ruler=el('clipRuler'),select=el('clipSelect'),enabled=clipReady(),c=clipSelected(),z=Number(el('clipZoom').value)||1;
-      track.replaceChildren();ruler.replaceChildren();select.replaceChildren();
-      const total=clipTotal(clipList),viewport=el('clipScroll').clientWidth||300;clipPx=48*z;el("clipZoomValue").textContent=Number(z.toFixed(2))+"×";
-      const content=el('clipContent');content.style.width=Math.max(1,total*clipPx)+'px';content.style.paddingLeft=content.style.paddingRight=(viewport/2)+'px';
-      clipRenderedWidth=viewport;track.style.width=ruler.style.width=el('clipSubtitleTrack').style.width=Math.max(1,total*clipPx)+'px';
-      el('clipSequence').textContent=clipList.length?clipList.length+' 个保留片段 · 已删除 '+Math.max(0,clipLength-total).toFixed(2)+'s · 成片 '+total.toFixed(2)+'s':'尚未保留片段';
-      if(!clipLength)el('clipDuration').textContent='未载入视频';
-      let offset=0;
-      for(const [i,x] of clipList.entries()){
-        const active=i===clipIdx,block=document.createElement('div');block.dataset.clip=String(i);
-        Object.assign(block.style,{position:'absolute',left:offset*clipPx+'px',width:Math.max(1,(x.end-x.start)*clipPx)+'px',top:'2px',bottom:'2px',background:'#284454',border:active?'2px solid white':'1px solid #657888',borderRadius:'4px',boxSizing:'border-box',overflow:'hidden',cursor:'pointer'});
-        const label=document.createElement('span');label.className='clip-label';label.textContent=(i+1)+' · '+(x.end-x.start).toFixed(1)+'s';block.append(label);
-        if(active)for(const side of ['start','end']){
-          const handle=document.createElement('span');handle.dataset.trim=side;handle.dataset.clip=String(i);handle.setAttribute('aria-label',side==='start'?'拖动调整片段开头':'拖动调整片段结尾');handle.className='clip-handle';handle.style[side==='start'?'left':'right']='0';handle.textContent='Ⅱ';block.append(handle)
-        }
-        track.append(block);const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+' · 原片 '+x.start.toFixed(2)+'–'+x.end.toFixed(2)+'s';select.append(opt);offset+=x.end-x.start;
-      }
-      if(total){const tick=clipPx>=384?.1:clipPx>=192?.5:clipPx>=96?1:clipPx>=48?2:clipPx>=24?5:10;for(let t=0;t<=total+.001;t+=tick){const mark=document.createElement('span');mark.textContent=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+(tick<1?'.'+Math.round((t%1)*10)%10:'');Object.assign(mark.style,{position:'absolute',left:t*clipPx+'px',top:'2px',height:'20px',borderLeft:'1px solid #667584',paddingLeft:'4px',whiteSpace:'nowrap'});ruler.append(mark)}}
-      clipPaintThumbs();clipCaptionRender();
-      select.value=String(clipIdx);el('clipIn').value=c?c.start.toFixed(3):'';el('clipOut').value=c?c.end.toFixed(3):'';
-      for(const id of ['clipSplit','clipDelete','clipSetBounds','clipJumpIn','clipJumpOut','clipTrimIn','clipTrimOut','clipSelect','clipIn','clipOut','clipPrev','clipNext'])el(id).disabled=!enabled||!c;
-      el('clipUndo').disabled=!enabled||!clipUndoStack.length;el('clipRedo').disabled=!enabled||!clipRedoStack.length;el('clipDelete').disabled=!enabled||clipList.length<=1;
-      for(const id of ['clipBack','clipForward','clipReset','clipPreviewMode','clipPreview','clipZoom'])el(id).disabled=!enabled;
-      el('clipBuild').disabled=!enabled||!clipList.length||!clipModified();clipCursor();
-    }
-    function clipSelectIndex(i,jump=false){if(!clipReady()||!clipList.length)return;clipIdx=clamp(i,0,clipList.length-1);clipRender();if(jump)clipSeek(clipSelected().start)}
-    function clipSetBounds(start,end,commit=true){
-      const c=clipSelected();if(!c||!Number.isFinite(start)||!Number.isFinite(end))return false;
-      const low=clipIdx?clipList[clipIdx-1].end:0,high=clipIdx+1<clipList.length?clipList[clipIdx+1].start:clipLength;
-      start=Math.max(low,Math.min(high,clipRound(start)));end=Math.max(low,Math.min(high,clipRound(end)));
-      if(end-start<clipMin-.000001)return false;
-      if(Math.abs(c.start-start)<.00001&&Math.abs(c.end-end)<.00001)return true;
-      if(commit)clipRecord(clipSnapshot());c.start=start;c.end=end;clipRender();return true;
-    }
-    function clipBoundaryError(){el('clipStatus').textContent='起止点无效：每段至少0.05秒，不能覆盖相邻片段或超出原视频。'}
-    el('clipSelect').onchange=()=>clipSelectIndex(Number(el('clipSelect').value),true);
-    function clipZoomAt(z,anchor,anchorTime){
-      if(!clipReady()||clipDrag)return;
-      const sc=el('clipScroll'),mid=sc.clientWidth/2;
-      anchor=Number.isFinite(anchor)?anchor:mid;
-      const t=Number.isFinite(anchorTime)?anchorTime:(sc.scrollLeft+anchor-mid)/clipPx;
-      stopPlayback();if(clipScrollRAF){cancelAnimationFrame(clipScrollRAF);clipScrollRAF=0}
-      clipScrubUntil=performance.now()+500;clipUserUntil=0;clipTap=null;
-      el('clipZoom').value=clamp(z,.25,12);clipRender();
-      const x=clamp(t*clipPx-anchor+mid,0,Math.max(0,sc.scrollWidth-sc.clientWidth));
-      clipScrollTarget=x;clipScrollTargetAt=performance.now();sc.scrollLeft=x;
-      const p=clipSourceAt(sc.scrollLeft/clipPx);setTime(p.time);el('clipDuration').textContent='成片 '+(sc.scrollLeft/clipPx).toFixed(2)+' / '+clipTotal(clipList).toFixed(2)+'s · 原片 '+p.time.toFixed(2)+'s';
-    }
-    el('clipZoom').oninput=()=>clipZoomAt(Number(el('clipZoom').value));
-    el('clipPrev').onclick=()=>clipSelectIndex(clipIdx-1,true);el('clipNext').onclick=()=>clipSelectIndex(clipIdx+1,true);
-    el('clipBack').onclick=()=>clipSeek(videoEl.currentTime-.1);el('clipForward').onclick=()=>clipSeek(videoEl.currentTime+.1);
-    el('clipJumpIn').onclick=()=>{if(clipSelected())clipSeek(clipSelected().start)};
-    el('clipJumpOut').onclick=()=>{if(clipSelected())clipSeek(clipSelected().end)};
-    el('clipSetBounds').onclick=()=>{if(clipReady()&&!clipSetBounds(Number(el('clipIn').value),Number(el('clipOut').value)))clipBoundaryError()};
-    el('clipTrimIn').onclick=()=>{if(clipReady()&&clipSelected()&&!clipSetBounds(clipSourceTime(),clipSelected().end))clipBoundaryError()};
-    el('clipTrimOut').onclick=()=>{if(clipReady()&&clipSelected()&&!clipSetBounds(clipSelected().start,clipSourceTime()))clipBoundaryError()};
-    el('clipSplit').onclick=()=>{
-      if(!clipReady())return;stopPlayback();const t=clipSourceTime(),i=clipList.findIndex(c=>t-c.start>=clipMin&&c.end-t>=clipMin);
-      if(i<0){el('clipStatus').textContent='请把播放头放在保留片段内部，且距两端至少0.05秒。';return}
-      if(clipList.length>=40){el('clipStatus').textContent='最多40个片段，请先删除不需要的片段。';return}
-      clipRecord(clipSnapshot());const c=clipList[i];clipList.splice(i,1,{start:c.start,end:t},{start:t,end:c.end});clipIdx=i+1;clipRender();el('clipStatus').textContent='已在 '+t.toFixed(3)+'s 分割，可继续分割或删除选中片段。';
-    };
-    el('clipDelete').onclick=()=>{
-      if(!clipReady()||clipList.length<=1)return;stopPlayback();clipRecord(clipSnapshot());
-      const removed=clipList.splice(clipIdx,1)[0];clipIdx=Math.min(clipIdx,clipList.length-1);clipRender();clipSeek(clipSelected().start);
-      el('clipStatus').textContent='已删除 '+(removed.end-removed.start).toFixed(2)+'s，成片会自动拼接保留片段。';
-    };
-    el('clipUndo').onclick=()=>{if(!clipReady()||!clipUndoStack.length)return;stopPlayback();clipRedoStack.push(clipSnapshot());clipRestore(clipUndoStack.pop())};
-    el('clipRedo').onclick=()=>{if(!clipReady()||!clipRedoStack.length)return;stopPlayback();clipUndoStack.push(clipSnapshot());clipRestore(clipRedoStack.pop())};
-    el('clipReset').onclick=()=>{if(!clipReady()||!clipModified())return;stopPlayback();clipRecord(clipSnapshot());clipList=[{start:0,end:clipLength}];clipIdx=0;clipRender()};
-    el('clipDeleteCue').onclick=()=>{if(!clipReady()||!state.cues[activeIdx])return;clipRecord(clipSnapshot());state.cues.splice(activeIdx,1);selectCue(activeIdx,false);clipRender()};
-    const clipScroll=el('clipScroll');
-    const clipTouches=new Map();let clipPinch=null,clipTouchBlocked=false;
-    function clipTouchPair(){const a=[...clipTouches.values()];return {distance:Math.max(8,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),anchor:(a[0].x+a[1].x)/2-clipScroll.getBoundingClientRect().left}}
-    clipScroll.addEventListener('pointerdown',e=>{
-      if(e.pointerType!=='touch'||!clipReady())return;
-      clipTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});clipScroll.setPointerCapture(e.pointerId);
-      if(clipTouches.size>=2){e.preventDefault();e.stopImmediatePropagation();if(clipDrag){const d=clipDrag;clipDrag=null;clipList=clipCopy(d.before.list);clipIdx=d.before.idx;if(d.before.cues){state.cues=d.before.cues.map(c=>({...c}));selectCue(d.before.active||0,false)}clipRender()}clipTap=null;clipTouchBlocked=true;const p=clipTouchPair();clipPinch={distance:p.distance,z:clipPx/48,time:(clipScroll.scrollLeft+p.anchor-clipScroll.clientWidth/2)/clipPx};stopPlayback()}
-    },true);
-    clipScroll.addEventListener('pointermove',e=>{
-      if(!clipTouches.has(e.pointerId))return;
-      clipTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(clipTouchBlocked){e.preventDefault();e.stopImmediatePropagation();if(clipPinch&&clipTouches.size>=2){const p=clipTouchPair();clipZoomAt(clipPinch.z*p.distance/clipPinch.distance,p.anchor,clipPinch.time)}}
-    },true);
-    for(const type of ['pointerup','pointercancel','lostpointercapture'])clipScroll.addEventListener(type,e=>{
-      if(!clipTouches.has(e.pointerId))return;clipTouches.delete(e.pointerId);
-      if(clipTouchBlocked){e.stopImmediatePropagation();clipTap=null;if(clipTouches.size<2)clipPinch=null;if(!clipTouches.size)clipTouchBlocked=false}
-    },true);
-    clipScroll.addEventListener('wheel',e=>{if(clipReady()&&(e.ctrlKey||e.metaKey)){e.preventDefault();clipZoomAt(clipPx/48*Math.exp(-e.deltaY*(e.deltaMode===1?.04:.005)),e.clientX-clipScroll.getBoundingClientRect().left);return}clipUserUntil=performance.now()+1000;clipScrollTarget=null;if(clipReady()&&Math.abs(e.deltaX)<Math.abs(e.deltaY)&&e.shiftKey){e.preventDefault();clipScroll.scrollLeft+=e.deltaY}},{passive:false});
-    clipScroll.addEventListener('scroll',()=>{
-      if(!clipReady()||clipDrag||joinedPlaying)return;
-      const x=clipScroll.scrollLeft;
-      if(performance.now()>clipUserUntil&&!clipTap)return;
-      if(clipScrollTarget!=null&&Math.abs(x-clipScrollTarget)<2&&performance.now()-clipScrollTargetAt<300)return;
-      clipScrollTarget=null;clipUserUntil=performance.now()+800;clipScrubUntil=performance.now()+250;if(clipScrollRAF)return;
-      clipScrollRAF=requestAnimationFrame(()=>{clipScrollRAF=0;if(!clipReady()||clipDrag)return;const p=clipSourceAt(clipScroll.scrollLeft/clipPx);stopPlayback();if(Math.abs(videoEl.currentTime-p.time)>.0005)videoEl.currentTime=p.time;currentTime=p.time;syncStageOverlay();el('clipDuration').textContent='成片 '+(clipScroll.scrollLeft/clipPx).toFixed(2)+' / '+clipTotal(clipList).toFixed(2)+'s · 原片 '+p.time.toFixed(2)+'s'});
-    },{passive:true});
-    clipScroll.addEventListener('pointerdown',e=>{
-      if(!clipReady())return;clipUserUntil=performance.now()+1500;clipScrollTarget=null;const h=e.target.closest('[data-trim]'),b=e.target.closest('[data-clip]'),sub=e.target.closest('[data-cue]');
-      if(sub&&(e.target.closest('[data-cue-trim]')||Number(sub.dataset.cue)===activeIdx)){e.preventDefault();stopPlayback();const i=Number(sub.dataset.cue),c=state.cues[i];clipDrag={id:e.pointerId,cue:i,side:e.target.closest('[data-cue-trim]')?.dataset.cueTrim||'move',before:clipSnapshot(),x:e.clientX,px:clipPx,initialStart:c.start,initialEnd:c.end,finalStart:clipFinalTime(c.start),finalEnd:clipFinalTime(c.end),changed:false};clipScroll.setPointerCapture(e.pointerId);return}
-      if(h){e.preventDefault();stopPlayback();clipIdx=Number(h.dataset.clip);const c=clipSelected(),side=h.dataset.trim;
-        clipDrag={id:e.pointerId,side,before:clipSnapshot(),x:e.clientX,initial:c[side],px:clipPx,changed:false};clipScroll.setPointerCapture(e.pointerId);return}
-      clipTap={id:e.pointerId,x:e.clientX,y:e.clientY,scroll:clipScroll.scrollLeft,clip:b?Number(b.dataset.clip):null,cue:sub?Number(sub.dataset.cue):null,source:sub?Number(sub.dataset.source):null,mouse:e.pointerType==='mouse'};if(clipTap.mouse){e.preventDefault();clipScroll.setPointerCapture(e.pointerId)}
-    });
-    clipScroll.addEventListener('pointermove',e=>{
-      if(!clipDrag){if(clipTap&&clipTap.id===e.pointerId&&clipReady()&&Math.abs(e.clientX-clipTap.x)>5){e.preventDefault();clipUserUntil=performance.now()+800;clipScrollTarget=null;clipScroll.scrollLeft=clipTap.scroll-(e.clientX-clipTap.x)}return}
-      if(clipDrag.id!==e.pointerId||!clipReady())return;e.preventDefault();
-      if(clipDrag.cue!=null){const d=clipDrag,c=state.cues[d.cue],delta=(e.clientX-d.x)/d.px;if(!d.changed&&Math.abs(e.clientX-d.x)<5)return;const map=(t,side)=>{const f=clamp(clipFinalTime(t)+delta,0,clipTotal(clipList));if(side==='end'&&f>0)return Math.min(clipLength,clipSourceAt(Math.max(0,f-.000001)).time+.000001);return clipSourceAt(f).time};let a=d.initialStart,b=d.initialEnd;if(d.side==='start')a=clamp(map(a,'start'),0,b-.05);else if(d.side==='end')b=clamp(map(b,'end'),a+.05,clipLength);else{const total=clipTotal(clipList),len=d.finalEnd-d.finalStart,f=clamp(d.finalStart+delta,0,Math.max(0,total-len));a=clipSourceAt(f).time;b=Math.min(clipLength,clipSourceAt(Math.max(f,f+len-.000001)).time+.000001)}if(b-a<.049)return;c.start=clipRound(a);c.end=clipRound(b);d.changed=true;selectCue(d.cue,false);clipCaptionRender();clipSeek(d.side==="end"?Math.max(c.start,c.end-.001):c.start);return}
-      const c=clipSelected(),low=clipIdx?clipList[clipIdx-1].end:0,high=clipIdx+1<clipList.length?clipList[clipIdx+1].start:clipLength,t=clipDrag.initial+(e.clientX-clipDrag.x)/clipDrag.px,old=c[clipDrag.side];
-      const start=clipDrag.side==='start'?clamp(t,low,c.end-clipMin):c.start,end=clipDrag.side==='end'?clamp(t,c.start+clipMin,high):c.end;
-      if(clipSetBounds(start,end,false)&&Math.abs(clipSelected()[clipDrag.side]-old)>.00001){clipDrag.changed=true;clipSeek(clipSelected()[clipDrag.side])}
-    });
-    function clipEndDrag(e){
-      if(clipDrag&&clipDrag.id===e.pointerId){const drag=clipDrag;clipDrag=null;if(drag.changed)clipRecord(drag.before);clipRender();return}
-      if(!clipTap||clipTap.id!==e.pointerId)return;const tap=clipTap;clipTap=null;
-      if(e.type!=='pointerup'||!clipReady()||Math.abs(e.clientX-tap.x)>8||Math.abs(e.clientY-tap.y)>8||Math.abs(clipScroll.scrollLeft-tap.scroll)>5)return;
-      if(tap.cue!=null){selectCue(tap.cue,false);clipCaptionRender();clipSeek(tap.source+.001);return}
-      const rect=el('clipTrack').getBoundingClientRect(),t=clamp((e.clientX-rect.left)/clipPx,0,clipTotal(clipList));
-      if(tap.clip!=null){clipIdx=tap.clip;clipRender()}clipSeek(clipSourceAt(t).time);
-    }
-    for(const type of ['pointerup','pointercancel','lostpointercapture'])clipScroll.addEventListener(type,clipEndDrag);
-    let safariZoom=null;
-    clipScroll.addEventListener('gesturestart',e=>{if(!clipReady()||clipTouches.size)return;e.preventDefault();safariZoom=clipPx/48},{passive:false});
-    clipScroll.addEventListener('gesturechange',e=>{if(safariZoom===null||clipTouches.size)return;e.preventDefault();clipZoomAt(safariZoom*e.scale)},{passive:false});
-    clipScroll.addEventListener('gestureend',()=>{safariZoom=null});
-    window.addEventListener('resize',()=>{if(!clipDrag&&Math.abs((el('clipScroll').clientWidth||300)-clipRenderedWidth)>1)clipRender()});
-    // Preview source video skipping removed gaps. Actual export cuts decoded picture and audio, not screen recording.
-    // Preview lifecycle: source-time editing, output-time playback, cancellable local render.
-    let joinedVideo=null,joinedURL=null,joinedWorker=null,joinedPlaying=false,joinedRAF=0,joinedGeneration=0,joinedPending=false,joinedReject=null,joinedTimer=0;
-    function stopJoinedPreview(){
-      if(joinedPending){joinedPending=false;joinedGeneration++;clearTimeout(joinedTimer);if(joinedWorker){joinedWorker.terminate();joinedWorker=null}if(joinedReject){const reject=joinedReject;joinedReject=null;reject(Error('预览已取消'))}el('playBtn').textContent='播放'}
-      if(!joinedPlaying)return;
-      joinedPlaying=false;joinedGeneration++;cancelAnimationFrame(joinedRAF);joinedVideo.pause();const t=clipSourceAt(joinedVideo.currentTime).time;joinedVideo.style.display='none';videoEl.currentTime=t;currentTime=t;syncStageOverlay();
-    }
-    function clearJoinedPreview(){stopJoinedPreview();if(joinedVideo){joinedVideo.remove();joinedVideo=null}if(joinedURL){URL.revokeObjectURL(joinedURL);joinedURL=null}}
-    // Interactive playback uses the source decoder; encoding is reserved for export.
-    async function playJoinedPreview(){
-      if(!clipReady()||!clipList.length)return;
-      el('clipPreviewMode').checked=true;
-      const t=videoEl.currentTime;
-      const next=clipList.find(c=>c.end>t+.012);
-      if(!next||videoEl.ended)clipSeek(clipList[0].start);
-      else if(t<next.start)clipSeek(next.start);
-      try{
-        await videoEl.play();
-        el('clipStatus').textContent='成片实时预览';
-      }catch(e){
-        el('playBtn').textContent='播放';
-        el('clipStatus').textContent='播放失败：'+e.message;
-      }
-    }
-    function clipPlayback(){
-      if(!clipReady()||!el('clipPreviewMode').checked||videoEl.paused||videoEl.seeking||clipDrag)return;
-      const t=videoEl.currentTime;if(clipList.some(c=>t>=c.start&&t<c.end-.012))return;
-      const next=clipList.find(c=>c.start>t+.0001);
-      if(next){videoEl.currentTime=next.start;currentTime=next.start;return}
-      stopPlayback();videoEl.currentTime=clipList[clipList.length-1].end;el('clipStatus').textContent='成片预览结束。';
-    }
-    el('clipPreview').onclick=async()=>{
-      if(!clipReady()||!clipList.length)return;el('clipPreviewMode').checked=true;clipSeek(clipList[0].start);if(clipModified())return playJoinedPreview();
-      try{await videoEl.play()}catch(e){el('clipStatus').textContent='预览播放失败：'+e.message}
-    };
-    for(const event of ['seeked','timeupdate','loadedmetadata'])videoEl.addEventListener(event,()=>{if(!exportState)clipCursor()});
-    // Export and apply are separate; original material is left untouched until explicit application.
-    function clipLock(){
-      const controls=Array.from(document.querySelectorAll('button,input,select,textarea')).filter(n=>n.id!=='clipCancel').map(n=>[n,n.disabled]);
-      controls.forEach(([n])=>n.disabled=true);el('clipCancel').disabled=false;el('clipCancel').hidden=false;return controls;
-    }
-    function clipUnlock(controls){controls.forEach(([n,was])=>n.disabled=was);el('clipCancel').hidden=true;clipBusy=false;clipRender()}
-    function clipFinishJob(job,message){
-      if(clipJob!==job)return;clearTimeout(job.timer);job.worker.terminate();clipJob=null;clipUnlock(job.controls);el('clipStatus').textContent=message;if(!clipOutput)clipAutoExport=false;
-    }
-    el('clipCancel').onclick=()=>{clipAutoExport=false;if(clipJob)clipFinishJob(clipJob,'已取消生成，原素材和剪辑方案保留。')};
-    el('clipBuild').onclick=()=>{
-      if(!clipReady()||!clipModified()||!clipList.length)return;
-      if(loadedFile.size>100*1024*1024||clipLength>180){el('clipStatus').textContent='本机剪辑测试版限100MB及3分钟源视频，请先在系统剪辑器裁短。';return}
-      stopPlayback();clipInvalidate();
-      let worker;try{worker=new Worker('grcn-clip-worker.js?v=482')}catch(e){el('clipStatus').textContent='无法启动剪辑 Worker：'+e.message;return}
-      clipBusy=true;const job={worker,controls:clipLock(),source:loadedFile,clips:clipCopy(clipList),seconds:clipTotal(clipList)};clipJob=job;
-      const progress=el('clipProgress');progress.hidden=false;progress.removeAttribute('value');
-      el('clipStatus').textContent='正在初始化本机剪辑引擎；首次需联网，请保持网页前台。';
-      job.timer=setTimeout(()=>clipFinishJob(job,'剪辑超时，未替换原文件。可尝试更短素材。'),20*60*1000);
-      worker.onerror=e=>clipFinishJob(job,'剪辑引擎失败：'+(e.message||'浏览器或内存限制')+'；原文件未改变。');
-      worker.onmessage=({data:m})=>{
-        if(clipJob!==job)return;
-        if(m.type==='status'){el('clipStatus').textContent=m.message;return}
-        if(m.type==='progress'){progress.value=Math.min(98,Math.max(0,m.seconds/job.seconds*100));return}
-        if(m.type==='error'){clipFinishJob(job,'剪辑失败：'+m.message+'；原文件未改变。');return}
-        if(m.type==='done'){
-          try{
-            if(!(m.buffer instanceof ArrayBuffer)||!m.buffer.byteLength||!Number.isFinite(m.seconds))throw Error('剪辑结果无效');
-            const name=job.source.name.replace(/\.[^.]+$/,'')+'_GR.mp4',file=new File([m.buffer],name,{type:'video/mp4'});
-            clipOutput={file,source:job.source,clips:job.clips,seconds:m.seconds};clipURL=URL.createObjectURL(file);
-            const a=el('clipSave');a.href=clipURL;a.download=name;a.hidden=clipAutoExport;el('clipApply').hidden=clipAutoExport;progress.value=100;
-            clipFinishJob(job,'剪辑完成 · '+m.seconds.toFixed(2)+'s · '+(m.hasAudio?'保留所选片段原声（AAC）':'原视频无音轨')+'。正在准备最终导出。');if(clipAutoExport)el('clipApply').click();
-          }catch(e){clipInvalidate();clipFinishJob(job,e.message)}
-        }
-      };
-      try{worker.postMessage({file:job.source,clips:job.clips})}catch(e){clipFinishJob(job,e.message)}
-    };
-    function remapClipCues(cues,clips,duration){
-      const {items,partial}=clipMapped(cues,clips,duration);return {cues:items.map(x=>({...x.cue,start:x.start,end:x.end})),partial};
-    }
-    function clipSrtTime(t){const ms=Math.max(0,Math.round(t*1000));return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')+','+String(ms%1000).padStart(3,'0')}
-    el('clipSaveSrt').onclick=()=>{
-      if(!clipReady())return;
-      const result=remapClipCues(state.cues,clipList,clipTotal(clipList)),raw=result.cues.filter(c=>c.zh&&c.zh.trim()),bounds=[...new Set(raw.flatMap(c=>[c.start,c.end]))].sort((a,b)=>a-b),cs=[];for(let i=0;i<bounds.length-1;i++){const start=bounds[i],end=bounds[i+1],zh=raw.filter(c=>c.start<=start&&c.end>start).map(c=>c.zh.trim()).join('\n');if(!zh)continue;const prev=cs[cs.length-1];if(prev&&prev.end===start&&prev.zh===zh)prev.end=end;else cs.push({start,end,zh})}
-      if(!cs.length)return showToast('没有可导出的字幕');
-      downloadFile(state.projectName+'_GR.srt',cs.map((c,i)=>(i+1)+'\n'+clipSrtTime(c.start)+' --> '+clipSrtTime(c.end)+'\n'+c.zh.trim()).join('\n\n')+'\n','text/plain;charset=utf-8');
-      el('clipStatus').textContent='已导出剪辑后 SRT'+(result.partial?'；跨切点字幕请复核':'')+'。';
-    };
-    el('clipApply').onclick=async()=>{
-      if(!clipReady()||!clipOutput||clipOutput.source!==loadedFile)return;
-      const result=clipOutput,original=loadedFile,originalCues=state.cues.map(c=>({...c})),style={...state.style},wm={...state.wm},W=state.canvasW,H=state.canvasH;
-      const auto=clipAutoExport;clipAutoExport=false;if(!auto&&!confirm('应用剪辑结果？'))return;let applied=false;
-      clipBusy=true;stopPlayback();const controls=clipLock();el('clipCancel').hidden=true;
-      try{
-        const method=await loadLocalVideo(result.file);loadedFile=result.file;
-        const sx=state.canvasW/W,sy=state.canvasH/H,remap=remapClipCues(originalCues,result.clips,state.duration);
-        state.style={...style,fontSize:style.fontSize*sx,outlineWidth:style.outlineWidth*sx,marginV:style.marginV*sy,xbord:style.xbord*sx,ybord:style.ybord*sy};
-        state.wm={...wm,xPx:wm.xPx*sx,yPx:wm.yPx*sy};clampWm();
-        state.cues=remap.cues.map(c=>({...c,...(Number.isFinite(c.posX)?{posX:c.posX*sx}:{}),...(Number.isFinite(c.posY)?{posY:c.posY*sy}:{})}));
-        el('videoFile').value='';pendingSubtitle=null;loadedSub=null;subInput.value='';el('subStatus').textContent='剪辑后字幕 · '+state.cues.length+' 句';syncInputsFromState();selectCue(0,false);setTime(0);
-        clipInit();applied=true;el('loadStatus').textContent='已载入剪辑结果 · '+method+' · '+state.cues.length+' 条字幕';
-        el('clipStatus').textContent='已应用剪辑 MP4，字幕已按保留区间重新排列'+(remap.partial?'；'+remap.partial+' 条跨切点字幕需检查文字及边界':'')+'。可继续原版字幕校对和压制。';
-      }catch(e){
-        try{await loadLocalVideo(original);loadedFile=original;state.cues=originalCues;state.style=style;state.wm=wm;syncInputsFromState();selectCue(0,false)}catch{}
-        el('clipStatus').textContent='应用剪辑结果失败：'+e.message+'。原始文件仍保留，请重新载入。';
-      }finally{clipUnlock(controls);if(auto&&applied)el('exportVideoBtn').click()}
-    };
     // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {
-      if (exportState || clipBusy || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+      if (exportState || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
       if (e.code === "Space") { e.preventDefault(); el("playBtn").click(); }
       if (e.key === "ArrowLeft") { stopPlayback(); setTime(currentTime - 0.1); }
       if (e.key === "ArrowRight") { stopPlayback(); setTime(currentTime + 0.1); }
     });
     window.addEventListener("resize", syncStageOverlay);
 
-    window.grcnClipCaptionRefresh=clipCaptionRender;
     // Boot
     syncInputsFromState();
     selectCue(0, false);
     setTime(0);
-    el("loadStatus").textContent="编辑器已启动 · 请选择视频和/或字幕后点击加载";clipRender();
+    el("loadStatus").textContent="编辑器已启动 · 请选择两个文件后点击加载";
   </script>
 </body>
 </html>

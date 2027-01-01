@@ -134,10 +134,10 @@
     <!-- Top Compact Toolbar -->
     <header class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.4 iPhone MP4</span></h1>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">GRCN 字幕校对器 <span style="font-size:11px;color:#607186">V4.5 多格式字幕</span></h1>
         <p id="canvasInfo" class="text-xs text-[var(--muted-foreground)] font-mono">本地校对 · 未导入素材</p>
       </div>
-      <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择 SRT / JSON <input id="subFile" type="file"></label><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
+      <div id="importBox"><label>选择视频 <input id="videoFile" type="file" accept="video/*,.mp4,.mov"></label><label>选择字幕 <input id="subFile" type="file" accept=".srt,.txt,.json,.ass,.ssa,.vtt,text/plain,application/json,text/vtt,application/x-subrip,text/x-ssa,text/x-ass"></label><p style="font-size:11px;color:#607186">支持 SRT / TXT / JSON / ASS / SSA / VTT。<button id="subPickerCompat" type="button" style="font-size:11px;padding:3px 6px">iPhone 字幕选不到？</button></p><button id="loadBoth">加载视频和字幕</button><p id="loadStatus">脚本尚未启动，请使用完整浏览器打开</p><input id="wmFile" type="file" hidden></div>
     </header>
 
     <!-- Main Responsive Grid: Single column mobile (like reference screenshot), 2-col desktop -->
@@ -343,7 +343,7 @@
             </div>
             <p class="text-[var(--muted-foreground)]">实时录制导出中，请保持当前页面打开（约与视频原时长一致）。</p>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]">标准 MP4；支持普通 MP4/MOV 的原始 AAC 音轨及无音轨视频。SRT 不保存蓝底类型，需保留类型请保存修改稿 JSON。</p>
+          <p class="text-xs text-[var(--muted-foreground)]">标准 MP4；支持普通 MP4/MOV 的原始 AAC 音轨及无音轨视频。SRT/VTT 不保存 GRCN 类型；ASS/SSA 可恢复部分定位，完整工程请保存 JSON。</p>
         </section>
 
         <!-- Collapsible All Cues Quick Overview -->
@@ -735,12 +735,80 @@
     function dataURL(blob){return new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result);f.onerror=()=>reject(f.error);f.readAsDataURL(blob)})}
     function attemptVideo(src){return new Promise((resolve,reject)=>{let timer;const clear=()=>{clearTimeout(timer);videoEl.removeEventListener('loadedmetadata',ok);videoEl.removeEventListener('loadeddata',ok);videoEl.removeEventListener('error',bad)};const ok=()=>{clear();resolve()};const bad=()=>{clear();reject(Error('媒体错误 '+(videoEl.error?.code||'未知')+' '+(videoEl.error?.message||'')))};videoEl.addEventListener('loadedmetadata',ok);videoEl.addEventListener('loadeddata',ok);videoEl.addEventListener('error',bad);timer=setTimeout(()=>{clear();reject(Error('读取超时'))},12000);videoEl.src=src;videoEl.load()})}
     function lockStyle(){const k=state.canvasW/1080;state.style={...DEFAULT_STATE.style,fontSize:66*k,outlineWidth:3*k,marginV:state.canvasH*553/1920,xbord:14*k,ybord:7*k};state.wm={...DEFAULT_STATE.wm,xPx:state.canvasW*812/1080,yPx:state.canvasH*.05}}
-    async function loadLocalVideo(f){stopPlayback();hasVideo=false;sourceHasAudio=null;sourceStats=null;state.duration=0;currentTime=0;videoEl.removeAttribute('src');videoEl.load();if(objectURL)URL.revokeObjectURL(objectURL);videoEl.classList.add('hidden');el('emptyStage').classList.remove('hidden');syncStageOverlay();const type=/\.mov$/i.test(f.name)?'video/quicktime':/\.webm$/i.test(f.name)?'video/webm':'video/mp4';let blob=new Blob([f],{type}),fixed=false;if((type==='video/mp4'||type==='video/quicktime')&&f.size<=80*1024*1024){let bytes=new Uint8Array(await f.arrayBuffer());sourceHasAudio=detectAudioTrack(bytes);if(type==='video/mp4'&&(fixed=repairKnownLevel(bytes)))blob=new Blob([bytes],{type})}if(type==='video/mp4'||type==='video/quicktime'){try{sourceStats=trackStats((await readMovie(blob)).moov);if(sourceStats?.hasAudio!==null&&sourceStats?.hasAudio!==undefined)sourceHasAudio=sourceStats.hasAudio}catch(e){console.warn('源参数读取失败',e)}}objectURL=URL.createObjectURL(blob);let errors=[];for(const method of blob.size<=32*1024*1024?['Blob','Base64']:['Blob']){try{el('loadStatus').textContent='读取视频 · '+method;await attemptVideo(method==='Blob'?objectURL:await dataURL(blob));if(!videoEl.videoWidth||!Number.isFinite(videoEl.duration))throw Error('视频元数据无效');hasVideo=true;state.projectName=f.name.replace(/\.[^.]+$/,'');state.canvasW=videoEl.videoWidth;state.canvasH=videoEl.videoHeight;state.duration=videoEl.duration;lockStyle();stage.style.aspectRatio=state.canvasW+' / '+state.canvasH;stage.style.maxWidth='min(360px, '+(55*state.canvasW/state.canvasH)+'vh)';videoEl.classList.remove('hidden');el('emptyStage').classList.add('hidden');syncInputsFromState();syncStageOverlay();return method+(fixed?' · 已修正 H.264 标头':'')+(sourceHasAudio===false?' · 无音轨':'')+(fmtStats(sourceStats)?' · '+fmtStats(sourceStats):' · 源帧率/码率未完全识别')}catch(e){errors.push(method+': '+e.message)}}throw Error(errors.join('；'))}
-    function parseSrtTime(s){const m=s.trim().match(/^(\d+):(\d{2}):(\d{2})[,.](\d{1,3})(?:\s|$)/);return m?+m[1]*3600+ +m[2]*60+ +m[3]+Number('0.'+m[4]):NaN}
+    async function loadLocalVideo(f){const prior=!hasVideo&&state.cues.length?{w:state.canvasW,h:state.canvasH,margin:state.style.marginV,x:state.wm.xPx,y:state.wm.yPx}:null;stopPlayback();hasVideo=false;sourceHasAudio=null;sourceStats=null;state.duration=0;currentTime=0;videoEl.removeAttribute('src');videoEl.load();if(objectURL)URL.revokeObjectURL(objectURL);videoEl.classList.add('hidden');el('emptyStage').classList.remove('hidden');syncStageOverlay();const type=/\.mov$/i.test(f.name)?'video/quicktime':/\.webm$/i.test(f.name)?'video/webm':'video/mp4';let blob=new Blob([f],{type}),fixed=false;if((type==='video/mp4'||type==='video/quicktime')&&f.size<=80*1024*1024){let bytes=new Uint8Array(await f.arrayBuffer());sourceHasAudio=detectAudioTrack(bytes);if(type==='video/mp4'&&(fixed=repairKnownLevel(bytes)))blob=new Blob([bytes],{type})}if(type==='video/mp4'||type==='video/quicktime'){try{sourceStats=trackStats((await readMovie(blob)).moov);if(sourceStats?.hasAudio!==null&&sourceStats?.hasAudio!==undefined)sourceHasAudio=sourceStats.hasAudio}catch(e){console.warn('源参数读取失败',e)}}objectURL=URL.createObjectURL(blob);let errors=[];for(const method of blob.size<=32*1024*1024?['Blob','Base64']:['Blob']){try{el('loadStatus').textContent='读取视频 · '+method;await attemptVideo(method==='Blob'?objectURL:await dataURL(blob));if(!videoEl.videoWidth||!Number.isFinite(videoEl.duration))throw Error('视频元数据无效');hasVideo=true;state.projectName=f.name.replace(/\.[^.]+$/,'');state.canvasW=videoEl.videoWidth;state.canvasH=videoEl.videoHeight;state.duration=videoEl.duration;lockStyle();if(prior){const x=state.canvasW/prior.w,y=state.canvasH/prior.h;state.cues.forEach(c=>{if(Number.isFinite(c.posX))c.posX*=x;if(Number.isFinite(c.posY))c.posY*=y});state.style.marginV=prior.margin*y;state.wm.xPx=prior.x*x;state.wm.yPx=prior.y*y;clampWm()}stage.style.aspectRatio=state.canvasW+' / '+state.canvasH;stage.style.maxWidth='min(360px, '+(55*state.canvasW/state.canvasH)+'vh)';videoEl.classList.remove('hidden');el('emptyStage').classList.add('hidden');syncInputsFromState();syncStageOverlay();return method+(fixed?' · 已修正 H.264 标头':'')+(sourceHasAudio===false?' · 无音轨':'')+(fmtStats(sourceStats)?' · '+fmtStats(sourceStats):' · 源帧率/码率未完全识别')}catch(e){errors.push(method+': '+e.message)}}throw Error(errors.join('；'))}
+
+    const subtitleExts=new Set(['srt','txt','json','ass','ssa','vtt']);
+    const subtitleAccept='.srt,.txt,.json,.ass,.ssa,.vtt,text/plain,application/json,text/vtt,application/x-subrip,text/x-ssa,text/x-ass';
+    el('subPickerCompat').onclick=()=>{const input=el('subFile');if(input.hasAttribute('accept')){input.removeAttribute('accept');el('subPickerCompat').textContent='恢复格式筛选';el('loadStatus').textContent='已启用 iPhone 兼容选择；读取时仍只接受六种字幕扩展名'}else{input.setAttribute('accept',subtitleAccept);el('subPickerCompat').textContent='iPhone 字幕选不到？'}};
+    function parseSrtTime(s){const m=s.trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{2})[,.](\d{1,3})(?:\s|$)/);return m&&+m[2]<60&&+m[3]<60?+(m[1]||0)*3600+ +m[2]*60+ +m[3]+Number('0.'+m[4]):NaN}
     function validCue(c){return c&&Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.start>=0&&c.end>c.start&&typeof c.zh==='string'}
-    function parseSrt(text){return text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim().split(/\n\s*\n/).map(b=>{const lines=b.split('\n'),i=lines.findIndex(l=>l.includes('-->'));if(i<0)return null;const [a,z]=lines[i].split('-->');return {type:'spoken',start:parseSrtTime(a),end:parseSrtTime(z),zh:lines.slice(i+1).join('\n'),en:''}}).filter(validCue)}
-    async function loadSub(f){const bytes=new Uint8Array(await f.arrayBuffer()),enc=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':'utf-8';let txt;try{txt=new TextDecoder(enc,{fatal:true}).decode(bytes)}catch{txt=new TextDecoder('gb18030').decode(bytes)}let cues;if(/^\s*[\[{]/.test(txt)&&/\.json$/i.test(f.name)){const d=JSON.parse(txt),kx=state.canvasW/(Number(d.canvasW)||state.canvasW),ky=state.canvasH/(Number(d.canvasH)||state.canvasH);cues=(Array.isArray(d)?d:d.cues||[]).filter(validCue).map(c=>({type:c.type==='inscene'?'inscene':'spoken',start:c.start,end:c.end,zh:c.zh,en:String(c.en||''),...(Number.isFinite(c.posX)?{posX:clamp(c.posX*kx,state.canvasW*.03,state.canvasW*.97)}:{}),...(Number.isFinite(c.posY)?{posY:clamp(c.posY*ky,0,state.canvasH*.97)}:{})}));if(Number.isFinite(d.style?.marginV))state.style.marginV=clamp(d.style.marginV*ky,0,state.canvasH*.9);if(Number.isFinite(d.wm?.xPx))state.wm.xPx=d.wm.xPx*kx;if(Number.isFinite(d.wm?.yPx))state.wm.yPx=d.wm.yPx*ky;clampWm()}else cues=parseSrt(txt);if(!cues.length)throw Error('未识别有效 SRT / JSON 字幕');state.cues=cues.sort((a,b)=>a.start-b.start);selectCue(0,false);return cues.length}
-    el('loadBoth').onclick=async()=>{if(exportState)return;const f=el('videoFile').files[0],sub=el('subFile').files[0];if(!f&&!sub)return showToast('请选择视频或字幕');el('loadBoth').disabled=true;try{const method=f&&(f!==loadedFile||!hasVideo)?await loadLocalVideo(f):'已载入';if(f)loadedFile=f;const n=sub&&sub!==loadedSub?await loadSub(sub):state.cues.length;if(sub)loadedSub=sub;selectCue(0,false);el('loadStatus').textContent=(hasVideo?'已加载 '+state.canvasW+'×'+state.canvasH+' / '+state.duration.toFixed(2)+'秒 · '+method:'尚未载入视频')+' · '+n+' 句字幕'}catch(e){el('loadStatus').textContent='加载失败：'+e.message}finally{el('loadBoth').disabled=false}};
+    function cleanTimedText(text){return text.replace(/<\/?(?:b|i|u|font|c|v|lang|ruby|rt)(?:[ .][^>]*)?>/gi,'').replace(/<\d{2}:\d{2}(?::\d{2})?\.\d{3}>/g,'').replace(/&(?:amp|lt|gt|nbsp|lrm|rlm);/g,x=>({'&amp;':'&','&lt;':'<','&gt;':'>','&nbsp;':' ','&lrm;':'','&rlm;':''}[x]))}
+    function parseSrt(text){
+      const lines=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n'),cues=[];
+      for(let i=0;i<lines.length;i++){const line=lines[i];if(/^\s*(?:NOTE(?:\s|$)|STYLE\s*$|REGION\s*$)/.test(line)){while(i+1<lines.length&&lines[i+1].trim())i++;continue}
+       if(!line.includes('-->'))continue;const [a,z]=line.split('-->'),start=parseSrtTime(a),end=parseSrtTime(z);if(!Number.isFinite(start)||!Number.isFinite(end))continue;
+       const body=[];while(i+1<lines.length&&lines[i+1].trim()&&!lines[i+1].includes('-->')){if(/^\d+$/.test(lines[i+1].trim())&&lines[i+2]?.includes('-->'))break;body.push(lines[++i])}
+       const cue={type:'spoken',start,end,zh:cleanTimedText(body.join('\n')),en:''};if(validCue(cue))cues.push(cue)
+      }return cues
+    }
+    function parseAss(text,W,H){
+      let section='',eventFields=null,styleFields=null,rx=0,ry=0;const styles=new Map(),events=[];
+      const eventDefault=['layer','start','end','style','name','marginl','marginr','marginv','effect','text'];
+      const styleDefault=['name','fontname','fontsize','primarycolour','secondarycolour','outlinecolour','backcolour','bold','italic','underline','strikeout','scalex','scaley','spacing','angle','borderstyle','outline','shadow','alignment','marginl','marginr','marginv','encoding'];
+      const ssaStyle=['name','fontname','fontsize','primarycolour','secondarycolour','tertiarycolour','backcolour','bold','italic','borderstyle','outline','shadow','alignment','marginl','marginr','marginv','alphalevel','encoding'];
+      function row(v,fields){let rest=v,vals=[];for(let i=0;i<fields.length-1;i++){const p=rest.indexOf(',');if(p<0)return null;vals.push(rest.slice(0,p).trim());rest=rest.slice(p+1)}vals.push(rest);return Object.fromEntries(fields.map((k,i)=>[k,vals[i]]))}
+      for(const raw of text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n')){
+       const line=raw.trim(),head=line.match(/^\[([^\]]+)\]$/);if(head){section=head[1].toLowerCase();continue}if(!line||line.startsWith(';'))continue;
+       const colon=line.indexOf(':');if(colon<0)continue;const k=line.slice(0,colon).trim().toLowerCase(),v=line.slice(colon+1).trim();
+       if(section==='script info'){if(k==='playresx')rx=Number(v);if(k==='playresy')ry=Number(v)}
+       if(section.includes('styles')){if(k==='format')styleFields=v.split(',').map(x=>x.trim().toLowerCase());if(k==='style'){const o=row(v,styleFields||(section==='v4 styles'?ssaStyle:styleDefault));if(o)styles.set(o.name.trim().toLowerCase(),{...o,ssa:section==='v4 styles'})}}
+       if(section==='events'){if(k==='format')eventFields=v.split(',').map(x=>x.trim().toLowerCase());if(k==='dialogue'){const o=row(v,eventFields||eventDefault);if(o)events.push(o)}}
+      }
+      rx=rx>0?rx:ry>0?ry*W/H:W;ry=ry>0?ry:rx*H/W;
+      const sx=W/rx,sy=H/ry;
+      const namedIns=/嵌字|画面文字|画面字幕|屏幕文字|inscene|on.?screen|signs?|typeset/i,namedSpoken=/^(中文|中文蓝底)$|出声|对白|口播|spoken|dialogue/i;
+      const layerBg=/^中文蓝底$|^grcn[_ -]?bg$/i;
+      const rows=[];let marginV=null,ignoredDrawing=0,staticMotion=0;
+      for(const e of events){const start=parseSrtTime(e.start||''),end=parseSrtTime(e.end||''),style=(e.style||'').trim().replace(/^\*/,''),st=styles.get(style.toLowerCase())||{},raw=e.text||'';
+       if(/\{[^}]*\\p[1-9]\d*/i.test(raw)){ignoredDrawing++;continue}
+       const txt=raw.replace(/\{[^}]*\}/g,'').replace(/\\[Nn]/g,'\n').replace(/\\h/g,' ').trim();if(!txt)continue;
+       const pos=raw.match(/\\pos\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/i),move=raw.match(/\\move\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,/i);
+       const point=pos||move;if(move&&!pos)staticMotion++;
+       const an=raw.match(/\\an([1-9])(?!\d)/i),old=raw.match(/\\a(\d+)(?!\d)/i),ssaMap={1:1,2:2,3:3,5:7,6:8,7:9,9:4,10:5,11:6};
+       const align=an?+an[1]:old?(ssaMap[+old[1]]||2):st.ssa?(ssaMap[+st.alignment]||2):(+st.alignment||2);
+       const isIns=namedIns.test(style)||(!namedSpoken.test(style)&&(!!point||align>=4||align===1||align===3));
+       const fs=(Number(st.fontsize)||66*rx/1080)*sy,ml=(Number(e.marginl)||Number(st.marginl)||rx*.05)*sx,mr=(Number(e.marginr)||Number(st.marginr)||rx*.05)*sx,mv=(Number(e.marginv)||Number(st.marginv)||ry*.05)*sy;
+       const cue={type:isIns?'inscene':'spoken',start,end,zh:txt,en:''};
+       if(isIns){const col=(align-1)%3,vertical=Math.floor((align-1)/3),x=point?Number(point[1])*sx:col===0?ml:col===2?W-mr:W/2,y=point?Number(point[2])*sy:vertical===2?mv:vertical===1?H/2:H-mv;
+        const width=Math.min(W*.9,Math.max(...txt.split('\n').map(l=>[...l].reduce((n,ch)=>n+(/[\u0000-\u00ff]/.test(ch)?.55:1),0)))*fs),height=txt.split('\n').length*fs*1.18;
+        cue.posX=clamp(x+(col===0?width/2:col===2?-width/2:0),W*.03,W*.97);cue.posY=clamp(y-(vertical===0?height:vertical===1?height/2:0),0,H*.97)
+       }else if(layerBg.test(style)&&Number(e.marginv||st.marginv)>0&&marginV===null)marginV=clamp(Number(e.marginv||st.marginv)*sy,0,H*.9);
+       if(validCue(cue))rows.push({cue,style,bg:layerBg.test(style)})
+      }
+      // The GRCN ASS exporter uses two identical events for blue box and foreground.
+      const key=c=>JSON.stringify([c.start,c.end,c.zh]),foreground=new Set(rows.filter(r=>!r.bg&&r.cue.type==='spoken').map(r=>key(r.cue)));
+      const cues=rows.filter(r=>!r.bg||!foreground.has(key(r.cue))).map(r=>r.cue);
+      return {cues,marginV,ignoredDrawing,staticMotion}
+    }
+    async function loadSub(f){
+      const ext=(f.name.split('.').pop()||'').toLowerCase();if(!subtitleExts.has(ext))throw Error('仅支持 SRT、TXT、JSON、ASS、SSA、VTT 字幕文件');
+      if(f.size>20*1024*1024)throw Error('字幕文件超过 20 MB，请检查是否选错文件');
+      const bytes=new Uint8Array(await f.arrayBuffer()),enc=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':'utf-8';
+      let txt;try{txt=new TextDecoder(enc,{fatal:true}).decode(bytes)}catch{txt=new TextDecoder('gb18030').decode(bytes)}txt=txt.replace(/^\uFEFF/,'');
+      let cues,margin=null,wmX=null,wmY=null,note=ext.toUpperCase();
+      if(ext==='json'||ext==='txt'&&/^\s*[\[{]/.test(txt)&&! /^\s*\[(?:script info|events|v4\+? styles)\]/i.test(txt)){
+       const d=JSON.parse(txt),kx=state.canvasW/(Number(d.canvasW)||state.canvasW),ky=state.canvasH/(Number(d.canvasH)||state.canvasH);
+       const arr=Array.isArray(d)?d:d.cues;if(!Array.isArray(arr))throw Error('JSON 不是 GRCN 字幕修改稿');
+       cues=arr.filter(validCue).map(c=>({type:c.type==='inscene'?'inscene':'spoken',start:c.start,end:c.end,zh:c.zh,en:String(c.en||''),...(Number.isFinite(c.posX)?{posX:clamp(c.posX*kx,state.canvasW*.03,state.canvasW*.97)}:{}),...(Number.isFinite(c.posY)?{posY:clamp(c.posY*ky,0,state.canvasH*.97)}:{})}));
+       if(Number.isFinite(d.style?.marginV))margin=clamp(d.style.marginV*ky,0,state.canvasH*.9);if(Number.isFinite(d.wm?.xPx))wmX=d.wm.xPx*kx;if(Number.isFinite(d.wm?.yPx))wmY=d.wm.yPx*ky;note='JSON'
+      }else if(ext==='ass'||ext==='ssa'||ext==='txt'&&/^\s*\[(?:script info|events|v4\+? styles)\]/i.test(txt)){
+       const parsed=parseAss(txt,state.canvasW,state.canvasH);cues=parsed.cues;margin=parsed.marginV;note='ASS/SSA · 已合并重复蓝底层'+(parsed.staticMotion?' · '+parsed.staticMotion+' 条移动字幕转静态':'')+(parsed.ignoredDrawing?' · 跳过 '+parsed.ignoredDrawing+' 条矢量绘图':'')
+      }else{cues=parseSrt(txt);if(!cues.length&&ext==='txt')throw Error('TXT 需要包含字幕时间轴（SRT、VTT 或 ASS 文本），纯文字不能自动对时')}
+      if(!cues.length)throw Error('未识别到有效字幕或时间轴');
+      if(margin!==null)state.style.marginV=margin;if(wmX!==null)state.wm.xPx=wmX;if(wmY!==null)state.wm.yPx=wmY;clampWm();
+      state.cues=cues.sort((a,b)=>a.start-b.start);selectCue(0,false);return {count:cues.length,note}
+    }
+    el('loadBoth').onclick=async()=>{if(exportState)return;const f=el('videoFile').files[0],sub=el('subFile').files[0];if(!f&&!sub)return showToast('请选择视频或字幕');el('loadBoth').disabled=true;try{const method=f&&(f!==loadedFile||!hasVideo)?await loadLocalVideo(f):'已载入';if(f)loadedFile=f;const parsed=sub&&sub!==loadedSub?await loadSub(sub):{count:state.cues.length,note:''};const n=parsed.count;if(sub)loadedSub=sub;selectCue(0,false);el('loadStatus').textContent=(hasVideo?'已加载 '+state.canvasW+'×'+state.canvasH+' / '+state.duration.toFixed(2)+'秒 · '+method:'尚未载入视频')+' · '+n+' 句字幕'+(parsed.note?' · '+parsed.note:'')}catch(e){el('loadStatus').textContent='加载失败：'+e.message}finally{el('loadBoth').disabled=false}};
     videoEl.addEventListener('error',()=>{if(hasVideo){hasVideo=false;syncStageOverlay();el('loadStatus').textContent='播放失败：'+(videoEl.error?.message||videoEl.error?.code)}});
 
     // Export Helpers
